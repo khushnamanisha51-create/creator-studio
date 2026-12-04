@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <title>Creator Studio - Working Editor + Download + SEO</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #151821;
+      --border: #252b3b;
+      --text: #f8fafc;
+      --muted: #9aa3b8;
+      --gold: #f59e0b;
+      --cyan: #14b8a6;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 92px; }
+    header {
+      position: sticky; top: 0; z-index: 15; background: #0b0d12;
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { font-size: 1.08rem; font-weight: 800; color: var(--gold); }
+    .sub-tag {
+      font-size: 0.72rem; color: #34d399;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 4px 10px; border-radius: 99px; font-weight: 700;
+    }
+    .container { max-width: 540px; margin: 0 auto; padding: 12px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+    }
+    .active-indicator {
+      background: #10131c; border: 1px solid #2d354b; color: var(--gold);
+      font-size: 0.76rem; font-weight: 700; padding: 8px 12px; border-radius: 10px; margin-bottom: 12px;
+    }
+    .step-label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 7px; font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tap-btn {
+      background: #10131c; border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 14px; border-radius: 99px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; user-select: none;
+    }
+    .tap-btn.active { background: var(--gold); border-color: var(--gold); color: #111; font-weight: 800; }
+    .input-wrap { position: relative; margin-bottom: 10px; }
+    input[type="text"], textarea, select {
+      width: 100%; background: #10131c; border: 1px solid var(--border); color: var(--text);
+      padding: 11px 13px; border-radius: 12px; font-size: 0.92rem; outline: none; margin-bottom: 10px;
+    }
+    input[type="text"] { padding-right: 38px; min-height: 44px; }
+    textarea { resize: vertical; min-height: 78px; line-height: 1.48; }
+    .clear-btn {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      background: #23293a; color: var(--muted); border-radius: 50%; width: 26px; height: 26px;
+      font-size: 0.95rem; font-weight: 700; cursor: pointer; display: none;
+      align-items: center; justify-content: center; user-select: none;
+    }
+    .clear-btn.visible { display: flex; }
+    .sample-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+    .sample-label { font-size: 0.74rem; color: var(--muted); }
+    .sample-chip {
+      background: #1c2130; border: 1px dashed #343d57; color: #d6dce8;
+      padding: 5px 10px; border-radius: 8px; font-size: 0.75rem; cursor: pointer; user-select: none;
+    }
+    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .mode-box {
+      background: #10131c; border: 1px solid var(--border); color: var(--muted);
+      padding: 10px 6px; border-radius: 10px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; text-align: center; user-select: none;
+    }
+    .mode-box.active { background: var(--gold); border-color: var(--gold); color: #111; font-weight: 800; }
+    .canvas-box {
+      display: flex; justify-content: center; background: #10131c;
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-bottom: 12px;
+    }
+    #posterCanvas { width: 100%; max-width: 280px; aspect-ratio: 9 / 16; border-radius: 14px; display: block; }
+
+    .cc-shell { background: #090b10; border: 1px solid #222736; border-radius: 18px; overflow: hidden; margin-bottom: 14px; }
+    .cc-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 10px 10px; background: #0e1118; border-bottom: 1px solid #1e2330; flex-wrap: wrap;
+    }
+    .cc-upload-btn {
+      background: #1e2536; border: 1px solid #38435e; color: #fff;
+      padding: 7px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer; user-select: none;
+    }
+    .cc-quality-pill {
+      background: #1a1f2c; border: 1px solid #2f374b; color: #cbd5e1;
+      padding: 7px 9px; border-radius: 99px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .cc-dl-btn {
+      background: #f59e0b; color: #111; padding: 7px 10px; border-radius: 10px;
+      font-size: 0.76rem; font-weight: 800; cursor: pointer; user-select: none;
+    }
+    .cc-export-btn {
+      background: #14b8a6; color: #041311; padding: 7px 10px; border-radius: 10px;
+      font-size: 0.76rem; font-weight: 800; cursor: pointer; user-select: none;
+    }
+    .cc-stage {
+      position: relative; background: #040508; min-height: 220px;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .cc-stage.ratio-9-16 { aspect-ratio: 9 / 16; max-height: 350px; margin: 0 auto; }
+    .cc-stage.ratio-16-9 { aspect-ratio: 16 / 9; width: 100%; }
+    .cc-stage.ratio-1-1 { aspect-ratio: 1 / 1; max-height: 300px; margin: 0 auto; }
+    .cc-stage.ratio-4-5 { aspect-ratio: 4 / 5; max-height: 340px; margin: 0 auto; }
+    .cc-stage.ratio-21-9 { aspect-ratio: 21 / 9; width: 100%; }
+    .speed-curve-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+    .speed-curve-card {
+      background: #0c0f17; border: 1px solid #2b344b; border-radius: 10px;
+      padding: 8px 6px; text-align: center; cursor: pointer; user-select: none;
+    }
+    .speed-curve-card.active { border-color: #f59e0b; background: #261e0c; color: #fbbf24; }
+    .speed-curve-wave { font-size: 1.05rem; font-weight: 800; color: #fbbf24; display: block; margin-bottom: 2px; }
+    .speed-curve-lbl { font-size: 0.7rem; font-weight: 700; color: #e2e8f0; display: block; }
+    .ratio-pick-grid { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-top: 8px; }
+    .ratio-card-item {
+      flex: 0 0 74px; background: #1e222d; border: 1px solid #32394b;
+      border-radius: 10px; padding: 9px 6px; text-align: center; cursor: pointer; user-select: none;
+    }
+    .ratio-card-item.active { background: #f59e0b; border-color: #f59e0b; color: #111; }
+    .ratio-card-ico { font-size: 1rem; display: block; margin-bottom: 3px; }
+    .ratio-card-lbl { font-size: 0.72rem; font-weight: 800; display: block; }
+    .cc-stage video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s ease, filter 0.2s ease; }
+    .cc-empty-upload { text-align: center; padding: 34px 16px; cursor: pointer; width: 100%; }
+    .cc-empty-icon { font-size: 2rem; margin-bottom: 8px; }
+    .cc-empty-title { font-size: 0.94rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+    .cc-empty-sub { font-size: 0.76rem; color: var(--muted); }
+    .video-overlay-txt {
+      position: absolute; left: 8%; right: 8%; bottom: 14%; text-align: center;
+      font-weight: 800; font-size: 1rem; color: #fde047; text-shadow: 0 2px 10px rgba(0,0,0,0.95);
+      pointer-events: none; padding: 6px 10px; background: rgba(0,0,0,0.55); border-radius: 8px; display: none;
+    }
+    .video-overlay-txt.show { display: block; }
+    .video-sticker-badge { position: absolute; top: 12%; right: 10%; font-size: 1.65rem; pointer-events: none; display: none; }
+    .video-sticker-badge.show { display: block; }
+    .stage-sticker-item {
+      position: absolute; top: 18%; left: 65%; z-index: 6;
+      font-size: 38px; line-height: 1; user-select: none; cursor: grab;
+      touch-action: none; padding: 4px; border-radius: 8px;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.85);
+    }
+    .stage-sticker-item.selected {
+      outline: 2px dashed #f59e0b; background: rgba(245, 158, 11, 0.14);
+    }
+    .stage-sticker-item.dragging { cursor: grabbing; }
+    .sticker-ctrl-box {
+      margin-top: 8px; background: #0c0f17; border: 1px solid #2b344b;
+      border-radius: 10px; padding: 9px 10px;
+    }
+    .sticker-list-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .sticker-pill {
+      background: #181e2c; border: 1px solid #323c54; color: #e2e8f0;
+      padding: 5px 10px; border-radius: 99px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .sticker-pill.active { background: #f59e0b; border-color: #f59e0b; color: #111; }
+    .cc-transport {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 14px; background: #0c0f15; border-top: 1px solid #1a1f2c;
+      border-bottom: 1px solid #1a1f2c; font-size: 0.76rem; color: #cbd5e1;
+    }
+    .cc-play-btn { background: #1e2536; color: #fff; padding: 6px 14px; border-radius: 99px; font-weight: 800; cursor: pointer; }
+    .edit-state-banner {
+      background: #10141f; border-bottom: 1px solid #1e2536; color: #38bdf8;
+      font-size: 0.73rem; font-weight: 700; padding: 7px 12px; text-align: center;
+    }
+    .cc-timeline { padding: 10px 12px; background: #090b10; }
+    .long-line-wrap {
+      position: relative; display: flex; align-items: stretch; gap: 4px;
+      overflow-x: auto; padding: 6px 2px 10px; min-height: 56px;
+    }
+    .timeline-playhead-line {
+      position: absolute; top: 2px; bottom: 6px; width: 4px; left: 0%;
+      background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+      border-radius: 99px; pointer-events: auto; z-index: 8;
+      cursor: ew-resize; touch-action: none;
+    }
+    .timeline-playhead-line::before {
+      content: ""; position: absolute; top: -6px; left: -7px;
+      width: 18px; height: 18px; border-radius: 50%; background: #ef4444;
+      border: 2px solid #ffffff; box-sizing: border-box;
+    }
+    .timeline-playhead-line.dragging {
+      width: 5px; box-shadow: 0 0 12px rgba(239, 68, 68, 1);
+    }
+    .clip-seg {
+      position: relative; flex: 1 0 110px; min-width: 96px;
+      background: linear-gradient(135deg, #1e293b, #273549);
+      border: 2px solid #475569; border-radius: 10px; padding: 7px 8px; cursor: pointer;
+      user-select: none; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .clip-seg.selected {
+      border-color: #f59e0b; background: linear-gradient(135deg, #2d2412, #1e293b);
+      box-shadow: 0 0 0 1px rgba(245,158,11,0.4);
+    }
+    .clip-seg-top { font-size: 0.72rem; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .clip-seg-sub { font-size: 0.65rem; color: #cbd5e1; margin-top: 2px; }
+    .ctx-btn {
+      background: #1e2536; border: 1px solid #343d57; color: #f8fafc;
+      padding: 6px 9px; border-radius: 8px; font-size: 0.72rem; font-weight: 700; cursor: pointer; user-select: none;
+    }
+    .ctx-btn.del { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; color: #fca5a5; }
+    .cc-add-bar {
+      background: #141822; border: 1px solid #232a3b; border-radius: 10px;
+      padding: 9px 12px; font-size: 0.78rem; font-weight: 700; color: #cbd5e1;
+      margin-bottom: 7px; cursor: pointer; display: flex; align-items: center; gap: 8px;
+    }
+    .cc-bottom-tools {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px;
+      background: #0e1118; border-top: 1px solid #1e2330;
+    }
+    .cc-tool-item {
+      flex: 0 0 auto; min-width: 68px; background: #151a24; border: 1px solid #262e40;
+      border-radius: 11px; padding: 8px 6px; text-align: center; cursor: pointer; user-select: none;
+    }
+    .cc-tool-ico { font-size: 1rem; display: block; margin-bottom: 3px; }
+    .cc-tool-lbl { font-size: 0.68rem; font-weight: 700; color: #e2e8f0; display: block; }
+    .cc-drawer { padding: 12px; background: #111520; border-top: 1px solid #22293a; display: none; }
+    .cc-drawer.open { display: block; }
+    .range-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .range-box {
+      background: #0c0f17; border: 1px solid var(--border);
+      padding: 8px 10px; border-radius: 10px; font-size: 0.75rem; color: var(--muted);
+    }
+    .range-box input[type="range"] { width: 100%; margin-top: 5px; accent-color: var(--cyan); }
+    .action-row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .btn-primary {
+      flex: 2; background: var(--gold); color: #111; padding: 13px; border-radius: 12px;
+      font-size: 0.94rem; font-weight: 800; cursor: pointer; text-align: center; user-select: none;
+    }
+    .btn-secondary {
+      flex: 1; background: #222838; color: var(--text); border: 1px solid #343d57;
+      padding: 13px 10px; border-radius: 12px; font-size: 0.84rem; font-weight: 700;
+      cursor: pointer; text-align: center; user-select: none;
+    }
+    .output-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px; margin-bottom: 12px;
+    }
+    .output-badge {
+      display: inline-block; font-size: 0.72rem; color: var(--gold);
+      background: rgba(245, 158, 11, 0.14); padding: 4px 9px; border-radius: 6px;
+      margin-bottom: 9px; font-weight: 700;
+    }
+    .script-text { font-size: 0.92rem; line-height: 1.56; white-space: pre-line; color: var(--text); margin-bottom: 12px; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-sm {
+      flex: 1; min-width: 80px; background: #222838; color: var(--text); border: 1px solid #343d57;
+      padding: 9px; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; text-align: center; user-select: none;
+    }
+    .btn-sm.poster-go { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.5); color: #fbbf24; }
+    .btn-sm.save { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.4); color: #34d399; }
+    .btn-sm.delete { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.4); color: #f87171; }
+    .empty-state { text-align: center; color: var(--muted); padding: 40px 16px; font-size: 0.9rem; line-height: 1.6; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #10131c;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 20;
+    }
+    .nav-item {
+      color: var(--muted); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+      padding: 8px 10px; border-radius: 12px; user-select: none; text-align: center;
+    }
+    .nav-item.active { background: var(--gold); color: #111; font-weight: 800; }
+    .toast {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      background: #252c3e; color: #fff; padding: 9px 18px; border-radius: 99px;
+      font-size: 0.84rem; font-weight: 600; display: none; border: 1px solid #3d4763; z-index: 30;
+    }
+    .toast.show { display: block; }
+    @keyframes vfxZoomIn { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+    @keyframes vfxZoomOut { 0%, 100% { transform: scale(1.16); } 50% { transform: scale(1); } }
+    @keyframes vfxPanLR { 0%, 100% { transform: scale(1.12) translateX(-4%); } 50% { transform: scale(1.12) translateX(4%); } }
+    @keyframes vfxShake {
+      0%, 100% { transform: translate(0, 0) scale(1.05); }
+      20% { transform: translate(-5px, 3px) scale(1.05); }
+      40% { transform: translate(5px, -3px) scale(1.05); }
+      60% { transform: translate(-4px, -2px) scale(1.05); }
+      80% { transform: translate(4px, 2px) scale(1.05); }
+    }
+    @keyframes vfxPulseBeat { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.12); } 70% { transform: scale(1.02); } }
+    @keyframes vfxFloat { 0%, 100% { transform: translateY(-4px) scale(1.04); } 50% { transform: translateY(4px) scale(1.04); } }
+    @keyframes vfxFlashOverlay { 0%, 88%, 100% { opacity: 0; } 92% { opacity: 0.72; } }
+    @keyframes vfxGlitchOverlay {
+      0%, 100% { opacity: 0; transform: translateX(0); }
+      25% { opacity: 0.32; transform: translateX(-6px); }
+      50% { opacity: 0.15; transform: translateX(6px); }
+      75% { opacity: 0.28; transform: translateX(-3px); }
+    }
+    .vfx-stage-layer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    }
+    .vfx-vignette { box-shadow: inset 0 0 65px 24px rgba(0,0,0,0.88); }
+    .vfx-neon { box-shadow: inset 0 0 28px 6px rgba(20,184,166,0.75); border: 2px solid rgba(45,212,191,0.85); }
+    .vfx-flash { background: #ffffff; animation: vfxFlashOverlay 1.3s infinite; }
+    .vfx-glitch {
+      background: repeating-linear-gradient(0deg, rgba(255,0,90,0.22) 0px, rgba(255,0,90,0.22) 3px, rgba(0,240,255,0.22) 3px, rgba(0,240,255,0.22) 6px);
+      animation: vfxGlitchOverlay 0.45s infinite;
+    }
+    .vfx-cinematic-bars::before, .vfx-cinematic-bars::after {
+      content: ""; position: absolute; left: 0; right: 0; height: 11%; background: #000;
+    }
+    .vfx-cinematic-bars::before { top: 0; }
+    .vfx-cinematic-bars::after { bottom: 0; }
+    .motion-zoom-in { animation: vfxZoomIn 5s ease-in-out infinite; }
+    .motion-zoom-out { animation: vfxZoomOut 5s ease-in-out infinite; }
+    .motion-pan-lr { animation: vfxPanLR 4.5s ease-in-out infinite; }
+    .motion-shake { animation: vfxShake 0.35s linear infinite; }
+    .motion-pulse { animation: vfxPulseBeat 1.1s ease-in-out infinite; }
+    .motion-float { animation: vfxFloat 2.6s ease-in-out infinite; }
+    .vfx-wrap { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+    .sfx-box {
+      margin-top: 10px; background: #0c0f17; border: 1px solid #262e40;
+      border-radius: 12px; padding: 10px;
+    }
+    .sfx-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.74rem; font-weight: 800; color: #fbbf24; margin-bottom: 8px;
+    }
+    .sfx-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+      max-height: 210px; overflow-y: auto; padding-right: 2px;
+    }
+    .sfx-chip {
+      background: #151a26; border: 1px solid #2b344b; border-radius: 9px;
+      padding: 7px 8px; font-size: 0.72rem; color: #e2e8f0;
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    }
+    .sfx-chip-name {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      cursor: pointer; flex: 1; font-weight: 600;
+    }
+    .sfx-add-btn {
+      background: #f59e0b; color: #111; border-radius: 6px; padding: 3px 7px;
+      font-size: 0.68rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .sfx-pager {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 8px; gap: 6px;
+    }
+    .sfx-pg-btn {
+      background: #1e2536; border: 1px solid #343d57; color: #f8fafc;
+      padding: 5px 10px; border-radius: 8px; font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
+    .sfx-active-tag {
+      margin-top: 8px; font-size: 0.72rem; color: #34d399; font-weight: 700;
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25);
+      padding: 6px 8px; border-radius: 8px; word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <header><h1>Creator Studio</h1><span class="sub-tag">All Buttons Live</span></header>
+  <main class="container">
+    <section id="view-generate" class="view active">
+      <div class="panel">
+        <div id="statusBar" class="active-indicator">SELECTED: MOTIVATION • SHAYARI / LINE</div>
+        <span class="step-label">1. Category chunein</span>
+        <div class="chips" id="nicheChips">
+          <div class="tap-btn active" data-niche="motivation" onclick="selectNiche('motivation')">Motivation</div>
+          <div class="tap-btn" data-niche="horror" onclick="selectNiche('horror')">Horror</div>
+          <div class="tap-btn" data-niche="facts" onclick="selectNiche('facts')">Facts</div>
+          <div class="tap-btn" data-niche="story" onclick="selectNiche('story')">Story</div>
+        </div>
+        <span class="step-label">2. Topic / Shabd likhein</span>
+        <div class="input-wrap">
+          <input type="text" id="topicInput" placeholder="Jaise: Baarish, Dil, Raat, Safar..." oninput="syncClearBtn()" onkeydown="if(event.key==='Enter') generateScripts()" />
+          <div class="clear-btn" id="clearBtn" onclick="clearTopic()">×</div>
+        </div>
+        <div class="sample-row" id="sampleRow"></div>
+        <span class="step-label">3. Kya banana hai?</span>
+        <div class="mode-grid" id="modeGrid">
+          <div class="mode-box" data-mode="short30" onclick="selectMode('short30')">Short Script</div>
+          <div class="mode-box" data-mode="hooksOnly" onclick="selectMode('hooksOnly')">Sirf Hook</div>
+          <div class="mode-box active" data-mode="shayari" onclick="selectMode('shayari')">Shayari / Line</div>
+        </div>
+        <div class="action-row">
+          <div class="btn-primary" onclick="generateScripts()">Banao</div>
+          <div class="btn-secondary" onclick="generateScripts()">🔀 Aur</div>
+        </div>
+      </div>
+      <div id="resultsContainer"></div>
+    </section>
+
+    <section id="view-video" class="view">
+      <div class="cc-shell">
+        <div class="cc-topbar">
+          <div class="cc-upload-btn" onclick="document.getElementById('videoFileInput').click()">📤 Upload</div>
+          <div class="cc-quality-pill" id="qualityPill" onclick="cycleQualityBadge()">AI UHD ▾</div>
+          <div class="cc-dl-btn" onclick="downloadEditedVideo()">⬇️ Download</div>
+          <div class="cc-export-btn" onclick="analyzeVideoForSEO()">SEO</div>
+        </div>
+        <input type="file" id="videoFileInput" accept="video/*" style="display:none" onchange="handleVideoSelect(event)" />
+
+        <div id="videoStageBox" class="cc-stage ratio-16-9">
+          <div id="emptyUploadCard" class="cc-empty-upload" onclick="document.getElementById('videoFileInput').click()">
+            <div class="cc-empty-icon">🎬</div>
+            <div class="cc-empty-title">Sabse Pehle Video Upload Karein</div>
+            <div class="cc-empty-sub">Video upload karte hi neeche lambi timeline line aa jayegi</div>
+          </div>
+          <div id="videoMotionWrap" class="vfx-wrap">
+            <video id="editVideo" style="display:none" playsinline ontimeupdate="handleVideoTimeUpdate()"></video>
+          </div>
+          <div id="vfxStageLayer" class="vfx-stage-layer"></div>
+          <div id="videoCaptionOverlay" class="video-overlay-txt"></div>
+          <div id="stickersStageLayer" style="position:absolute;inset:0;pointer-events:none;z-index:5;"></div>
+        </div>
+
+        <div id="editStateBanner" class="edit-state-banner">Filter: Normal | Speed: 1x | Rotate: 0° | Flip: Off</div>
+
+        <div class="cc-transport">
+          <span id="videoClockText">00:00 / 00:00</span>
+          <div class="cc-play-btn" id="playPauseBtn" onclick="togglePlayPause()">▶ Play</div>
+          <div>
+            <span style="cursor:pointer;margin-right:10px;" onclick="undoLastSplit()">↩️</span>
+            <span style="cursor:pointer;" onclick="resetVideoEdits()">🔄</span>
+          </div>
+        </div>
+
+        <div class="cc-timeline">
+          <span class="step-label" style="margin-bottom:4px;">Video Line (Kisi bhi line/tukde par click karein)</span>
+          <div id="longClipLine" class="long-line-wrap">
+            <div class="clip-seg selected" onclick="selectClipSegment(0)">
+              <div class="clip-seg-top">🎞️ Full Video Line</div>
+              <div class="clip-seg-sub">0.0s - 15.0s</div>
+            </div>
+          </div>
+
+          <div class="cc-add-bar" onclick="openEditorDrawer('audio')">🎵 <span>+ Add audio / Mute clip</span></div>
+          <div class="cc-add-bar" onclick="openEditorDrawer('text')">🇹 <span>+ Add text / Stickers</span></div>
+        </div>
+
+        <div class="cc-bottom-tools">
+          <div class="cc-tool-item" onclick="markCutPoint()"><span class="cc-tool-ico">✂️</span><span class="cc-tool-lbl">Cut / Split</span></div>
+          <div class="cc-tool-item" onclick="deleteSelectedClip()"><span class="cc-tool-ico">🗑️</span><span class="cc-tool-lbl">Delete</span></div>
+          <div class="cc-tool-item" onclick="openEditorDrawer('trim')"><span class="cc-tool-ico">📐</span><span class="cc-tool-lbl">Trim</span></div>
+          <div class="cc-tool-item" onclick="openEditorDrawer('vfx')"><span class="cc-tool-ico">🪄</span><span class="cc-tool-lbl">Effects</span></div>
+          <div class="cc-tool-item" onclick="openEditorDrawer('motion')"><span class="cc-tool-ico">🎥</span><span class="cc-tool-lbl">Motion</span></div>
+          <div class="cc-tool-item" onclick="cycleAndOpenFilter()"><span class="cc-tool-ico">🎚️</span><span class="cc-tool-lbl">Filter</span></div>
+          <div class="cc-tool-item" onclick="openEditorDrawer('speed')"><span class="cc-tool-ico">⚡</span><span class="cc-tool-lbl">Speed</span></div>
+          <div class="cc-tool-item" onclick="openEditorDrawer('volume')"><span class="cc-tool-ico">🔊</span><span class="cc-tool-lbl">Volume</span></div>
+          <div class="cc-tool-item" onclick="openEditorDrawer('stickers')"><span class="cc-tool-ico">✨</span><span class="cc-tool-lbl">Stickers</span></div>
+          <div class="cc-tool-item" onclick="openEditorDrawer('text')"><span class="cc-tool-ico">🔤</span><span class="cc-tool-lbl">Text</span></div>
+          <div class="cc-tool-item" onclick="openEditorDrawer('ratio')"><span class="cc-tool-ico">⬜</span><span class="cc-tool-lbl">Ratio</span></div>
+          <div class="cc-tool-item" onclick="rotateVideo90()"><span class="cc-tool-ico">🔄</span><span class="cc-tool-lbl">Rotate</span></div>
+          <div class="cc-tool-item" onclick="toggleFlipVideo()"><span class="cc-tool-ico">🪞</span><span class="cc-tool-lbl">Flip</span></div>
+          <div class="cc-tool-item" onclick="cycleStageBg()"><span class="cc-tool-ico">🖼️</span><span class="cc-tool-lbl">BG</span></div>
+        </div>
+
+        <div id="drawer-speed" class="cc-drawer">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="step-label" style="margin:0;">Speed • <span id="speedDurationTag">Duration 15.0s</span></span>
+            <span style="font-size:0.78rem;color:#34d399;font-weight:800;cursor:pointer;" onclick="openEditorDrawer('speed')">✓</span>
+          </div>
+          <div class="chips" style="margin-bottom:8px;">
+            <div class="tap-btn active" id="speedTabCurve" onclick="switchSpeedModeTab('curve')">Curve</div>
+            <div class="tap-btn" id="speedTabRegular" onclick="switchSpeedModeTab('regular')">Regular</div>
+          </div>
+          <div id="speedPanelCurve">
+            <div class="speed-curve-grid" id="speedCurveGrid">
+              <div class="speed-curve-card active" onclick="applySpeedCurve('original', 1, 'Original')"><span class="speed-curve-wave">⊘</span><span class="speed-curve-lbl">Original</span></div>
+              <div class="speed-curve-card" onclick="applySpeedCurve('custom', 1.25, 'Custom')"><span class="speed-curve-wave">〰️</span><span class="speed-curve-lbl">Custom</span></div>
+              <div class="speed-curve-card" onclick="applySpeedCurve('montage', 1.5, 'Montage')"><span class="speed-curve-wave">∿</span><span class="speed-curve-lbl">Montage</span></div>
+              <div class="speed-curve-card" onclick="applySpeedCurve('hero', 0.75, 'Hero Time')"><span class="speed-curve-wave">∪</span><span class="speed-curve-lbl">Hero Time</span></div>
+              <div class="speed-curve-card" onclick="applySpeedCurve('bullet', 2, 'Bullet Time')"><span class="speed-curve-wave">∩</span><span class="speed-curve-lbl">Bullet Time</span></div>
+              <div class="speed-curve-card" onclick="applySpeedCurve('jump', 1.5, 'Jump Cut')"><span class="speed-curve-wave">⌃</span><span class="speed-curve-lbl">Jump Cut</span></div>
+            </div>
+          </div>
+          <div id="speedPanelRegular" style="display:none;">
+            <span class="step-label">Regular Speed (<span id="regularSpeedLabel">1x</span>)</span>
+            <div class="chips" style="margin-bottom:0;">
+              <div class="tap-btn" onclick="setRegularSpeedValue(0.5)">0.5x</div>
+              <div class="tap-btn" onclick="setRegularSpeedValue(0.75)">0.75x</div>
+              <div class="tap-btn active" id="spdBtn1x" onclick="setRegularSpeedValue(1)">1x</div>
+              <div class="tap-btn" onclick="setRegularSpeedValue(1.25)">1.25x</div>
+              <div class="tap-btn" onclick="setRegularSpeedValue(1.5)">1.5x</div>
+              <div class="tap-btn" onclick="setRegularSpeedValue(2)">2x</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="drawer-volume" class="cc-drawer">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div style="font-size:0.84rem;font-weight:800;color:#f8fafc;">Volume <span style="background:#262e40;padding:3px 9px;border-radius:7px;margin-left:6px;color:#fbbf24;" id="volumePctBadge">100</span></div>
+            <div style="text-align:center;cursor:pointer;" onclick="toggleMuteVideo()">
+              <span style="font-size:1.1rem;display:block;" id="volumeMuteIcon">🔊</span>
+              <span style="font-size:0.68rem;color:#cbd5e1;font-weight:700;" id="volumeMuteLabel">Mute</span>
+            </div>
+          </div>
+          <input type="range" id="videoVolumeSlider" min="0" max="200" value="100" oninput="onVolumeSliderChange(this.value)" style="width:100%;accent-color:#f59e0b;margin-bottom:6px;" />
+          <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:#9aa3b8;">
+            <span>0%</span><span>100%</span><span>200%</span>
+          </div>
+        </div>
+
+        <div id="drawer-ratio" class="cc-drawer">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:0.84rem;font-weight:800;color:#f8fafc;">Video Settings • Ratio</span>
+            <span style="font-size:0.86rem;color:#f8fafc;font-weight:800;cursor:pointer;" onclick="openEditorDrawer('ratio')">✓</span>
+          </div>
+          <div class="ratio-pick-grid" id="ratioPickGrid">
+            <div class="ratio-card-item active" data-ratio="ratio-16-9" onclick="selectRatioPreset('ratio-16-9', 'Original', this)"><span class="ratio-card-ico">▭</span><span class="ratio-card-lbl">Original</span></div>
+            <div class="ratio-card-item" data-ratio="ratio-9-16" onclick="selectRatioPreset('ratio-9-16', '9:16', this)"><span class="ratio-card-ico">▯</span><span class="ratio-card-lbl">9:16</span></div>
+            <div class="ratio-card-item" data-ratio="ratio-1-1" onclick="selectRatioPreset('ratio-1-1', '1:1', this)"><span class="ratio-card-ico">▢</span><span class="ratio-card-lbl">1:1</span></div>
+            <div class="ratio-card-item" data-ratio="ratio-16-9" onclick="selectRatioPreset('ratio-16-9', '16:9', this)"><span class="ratio-card-ico">▶️</span><span class="ratio-card-lbl">16:9</span></div>
+            <div class="ratio-card-item" data-ratio="ratio-4-5" onclick="selectRatioPreset('ratio-4-5', '4:5', this)"><span class="ratio-card-ico">🖼️</span><span class="ratio-card-lbl">4:5</span></div>
+            <div class="ratio-card-item" data-ratio="ratio-21-9" onclick="selectRatioPreset('ratio-21-9', '21:9', this)"><span class="ratio-card-ico">🎬</span><span class="ratio-card-lbl">21:9</span></div>
+          </div>
+        </div>
+
+        <div id="drawer-stickers" class="cc-drawer">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:0.84rem;font-weight:800;color:#f8fafc;">✨ 1000 Stickers + Drag & Resize</span>
+            <span style="font-size:0.86rem;color:#34d399;font-weight:800;cursor:pointer;" onclick="openEditorDrawer('stickers')">✓</span>
+          </div>
+          <div class="sfx-box" style="margin-top:0;margin-bottom:8px;">
+            <div class="sfx-head">
+              <span>🎨 1000 Stickers Library</span>
+              <span id="stickerLibPageInfo">1-24 / 1000</span>
+            </div>
+            <input type="text" id="stickerSearchInput" placeholder="Sticker search karein (jaise: fire, love, crown, skull, #042)..." oninput="stickerLibPage = 0; renderStickerLibrary()" style="margin-bottom:8px;padding:8px 10px;font-size:0.8rem;" />
+            <div id="stickerLibGrid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:168px;overflow-y:auto;"></div>
+            <div class="sfx-pager">
+              <div class="sfx-pg-btn" onclick="changeStickerLibPage(-1)">◀ Prev</div>
+              <div class="sfx-pg-btn" onclick="jumpStickerLibPage(20)">#481+</div>
+              <div class="sfx-pg-btn" onclick="jumpStickerLibPage(41)">#985-1000</div>
+              <div class="sfx-pg-btn" onclick="changeStickerLibPage(1)">Next ▶</div>
+            </div>
+          </div>
+          <div class="sticker-ctrl-box">
+            <span class="step-label" style="margin-bottom:6px;">Stage par rakhe stickers (Tap karke select karein):</span>
+            <div id="activeStickersPills" class="sticker-list-pills"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span style="font-size:0.74rem;color:#cbd5e1;font-weight:700;">Size: <span id="stickerSizeVal">42</span>px</span>
+              <div style="display:flex;gap:6px;">
+                <div class="ctx-btn" onclick="resizeSelectedSticker(-8)">➖ Chhota</div>
+                <div class="ctx-btn" onclick="resizeSelectedSticker(8)">➕ Bada</div>
+                <div class="ctx-btn del" onclick="deleteSelectedSticker()">🗑️ Hatao</div>
+              </div>
+            </div>
+            <input type="range" id="stickerSizeSlider" min="20" max="120" value="42" oninput="setSelectedStickerSize(this.value)" style="width:100%;accent-color:#f59e0b;" />
+            <div style="font-size:0.68rem;color:#9aa3b8;margin-top:5px;">Tip: Video par kisi bhi sticker ko ungli/mouse se pakad kar kahin bhi le jayein.</div>
+          </div>
+        </div>
+
+        <div id="drawer-trim" class="cc-drawer">
+          <span class="step-label">Trim Start & End Seconds</span>
+          <div class="range-row">
+            <div class="range-box">Start: <span id="trimStartVal">0</span>s<input type="range" id="trimStartRange" min="0" max="60" value="0" oninput="syncTrimLabels()" /></div>
+            <div class="range-box">End: <span id="trimEndVal">15</span>s<input type="range" id="trimEndRange" min="1" max="120" value="15" oninput="syncTrimLabels()" /></div>
+          </div>
+          <div class="btn-primary" onclick="applyTrimRange()">✂️ Apply Trim</div>
+        </div>
+
+        <div id="drawer-vfx" class="cc-drawer">
+          <div class="sfx-box" style="margin-top:0;">
+            <div class="sfx-head">
+              <span>🪄 500 Video Effects Library (500 VFX)</span>
+              <span id="vfxPageInfo">1-20 / 500</span>
+            </div>
+            <div class="chips" style="margin-bottom:8px;">
+              <div class="tap-btn active" onclick="selectVideoEffectById(0)">🚫 #000 Reset None</div>
+            </div>
+            <input type="text" id="vfxSearchInput" placeholder="500 Video Effects search karein (jaise: vignette, glitch, neon, retro, #025)..." oninput="vfxPage = 0; renderVfxLibrary()" style="margin-bottom:8px;padding:8px 10px;font-size:0.8rem;" />
+            <div id="vfxGrid" class="sfx-grid"></div>
+            <div class="sfx-pager">
+              <div class="sfx-pg-btn" onclick="changeVfxPage(-1)">◀ Prev</div>
+              <div class="sfx-pg-btn" onclick="jumpToVfxPage(12)">#241+</div>
+              <div class="sfx-pg-btn" onclick="jumpToVfxPage(24)">#481-500</div>
+              <div class="sfx-pg-btn" onclick="changeVfxPage(1)">Next ▶</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="drawer-motion" class="cc-drawer">
+          <div class="sfx-box" style="margin-top:0;">
+            <div class="sfx-head">
+              <span>🎥 500 Video Motion Library (500 Motion)</span>
+              <span id="motionPageInfo">1-20 / 500</span>
+            </div>
+            <div class="chips" style="margin-bottom:8px;">
+              <div class="tap-btn active" onclick="selectVideoMotionById(0)">⏹️ #000 Static None</div>
+            </div>
+            <input type="text" id="motionSearchInput" placeholder="500 Video Motion search karein (jaise: zoom, pan, shake, pulse, float, #050)..." oninput="motionPage = 0; renderMotionLibrary()" style="margin-bottom:8px;padding:8px 10px;font-size:0.8rem;" />
+            <div id="motionGrid" class="sfx-grid"></div>
+            <div class="sfx-pager">
+              <div class="sfx-pg-btn" onclick="changeMotionPage(-1)">◀ Prev</div>
+              <div class="sfx-pg-btn" onclick="jumpToMotionPage(12)">#241+</div>
+              <div class="sfx-pg-btn" onclick="jumpToMotionPage(24)">#481-500</div>
+              <div class="sfx-pg-btn" onclick="changeMotionPage(1)">Next ▶</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="drawer-adjust" class="cc-drawer">
+          <span class="step-label">Filter & Color Adjust</span>
+          <select id="videoFilterSelect" onchange="applyVideoEditStyles()">
+            <option value="none">Filter: Normal</option>
+            <option value="contrast(1.25) saturate(1.3)">Filter: Cinema Vivid</option>
+            <option value="brightness(0.78) contrast(1.4)">Filter: Dark Horror</option>
+            <option value="sepia(0.35) contrast(1.15)">Filter: Warm Nostalgia</option>
+            <option value="grayscale(1) contrast(1.25)">Filter: B&W Classic</option>
+          </select>
+        </div>
+
+        <div id="drawer-text" class="cc-drawer">
+          <span class="step-label">Add Text on Video</span>
+          <input type="text" id="videoOverlayInput" placeholder="Video par dikhne wala text likhein..." oninput="applyVideoEditStyles()" />
+        </div>
+
+        <div id="drawer-audio" class="cc-drawer">
+          <span class="step-label">Audio, Music & 500 Sound Effects</span>
+          <div class="action-row">
+            <div class="btn-secondary" onclick="toggleMuteVideo()">🔇 Mute / Unmute</div>
+            <div class="btn-secondary" onclick="document.getElementById('bgAudioInput').click()">🎵 Music File</div>
+          </div>
+          <input type="file" id="bgAudioInput" accept="audio/*" style="display:none" onchange="handleBgAudioSelect(event)" />
+          <audio id="bgAudioPlayer" style="display:none"></audio>
+
+          <span class="step-label">Built-in Music Tracks</span>
+          <div class="chips" id="musicPresetChips">
+            <div class="tap-btn" onclick="selectPresetMusic('romantic', 'Bheegi Raat Sitars')">🎹 Bheegi Raat</div>
+            <div class="tap-btn" onclick="selectPresetMusic('emotional', 'Emotional Piano & Pad')">🎻 Emotional Pad</div>
+            <div class="tap-btn" onclick="selectPresetMusic('cinematic', 'Cinematic Pulse')">🎬 Cinematic</div>
+            <div class="tap-btn" onclick="selectPresetMusic('lofi', 'Chill Lo-Fi Beat')">🎧 Lo-Fi Beat</div>
+            <div class="tap-btn" onclick="stopAllAudio()">⏹️ Stop Audio</div>
+          </div>
+
+          <div class="sfx-box">
+            <div class="sfx-head">
+              <span>🔊 500 Sound Effects Library (500 SFX)</span>
+              <span id="sfxPageInfo">1-20 / 500</span>
+            </div>
+            <input type="text" id="sfxSearchInput" placeholder="SFX search karein (jaise: whoosh, bass, chime, bell, laser, rain, #045)..." oninput="sfxPage = 0; renderSfxLibrary()" style="margin-bottom:8px;padding:8px 10px;font-size:0.8rem;" />
+            <div id="sfxGrid" class="sfx-grid"></div>
+            <div class="sfx-pager">
+              <div class="sfx-pg-btn" onclick="changeSfxPage(-1)">◀ Prev</div>
+              <div class="sfx-pg-btn" onclick="jumpToSfxPage(12)">#241+</div>
+              <div class="sfx-pg-btn" onclick="jumpToSfxPage(24)">#481-500</div>
+              <div class="sfx-pg-btn" onclick="changeSfxPage(1)">Next ▶</div>
+            </div>
+            <div id="audioMixStatus" class="sfx-active-tag">Active Mix: Video Audio + Koi SFX add nahi kiya</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-primary" style="margin-bottom:14px;" onclick="downloadEditedVideo()">⬇️ Edited Video Download Karein</div>
+
+      <div class="panel">
+        <div class="active-indicator">TOPIC & VIDEO SEO GENERATOR → TITLE, DESCRIPTION, TAGS & HASHTAGS</div>
+        <span class="step-label">Select Language (Aap apni Title aur Description kis bhasha mein chahte hain?)</span>
+        <select id="seoLanguageSelect">
+          <option value="hinglish" selected>Hinglish (Hindi in Roman Script)</option>
+          <option value="hindi">हिन्दी (Hindi Devanagari)</option>
+          <option value="english">English</option>
+          <option value="marathi">मराठी (Marathi)</option>
+          <option value="gujarati">ગુજરાતી (Gujarati)</option>
+          <option value="punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+          <option value="bengali">বাংলা (Bengali)</option>
+          <option value="tamil">தமிழ் (Tamil)</option>
+          <option value="telugu">తెలుగు (Telugu)</option>
+          <option value="urdu">اردو (Urdu)</option>
+        </select>
+        <span class="step-label">Video Topic / Song Name / Lyrics (Optional — khali chhodne par video/file se auto-detect hoga)</span>
+        <div class="input-wrap">
+          <input type="text" id="seoTopicInput" placeholder="Jaise: Sadiyon Ka Intezaar, Baarish, Raat..." />
+        </div>
+        <select id="seoCategorySelect">
+          <option value="auto">Auto Detect (Topic & Video ke hisaab se)</option>
+          <option value="music">Music, Song & Lyrics</option>
+          <option value="motivation">Motivation & Shayari</option>
+          <option value="horror">Horror & Mystery</option>
+          <option value="facts">Facts & Knowledge</option>
+          <option value="story">Story & Vlog</option>
+          <option value="gaming">Gaming & Free Fire</option>
+        </select>
+        <div class="btn-primary" onclick="analyzeVideoForSEO()">✨ Video Analyse Karke SEO Nikalein</div>
+      </div>
+      <div id="seoResultsContainer"></div>
+    </section>
+
+    <section id="view-poster" class="view">
+      <div class="panel">
+        <div id="moodBadge" class="active-indicator">Mode: SHAYARI ART</div>
+        <span class="step-label">Poster Text</span>
+        <textarea id="posterText" oninput="drawPoster()"></textarea>
+        <span class="step-label">Channel Tag</span>
+        <div class="input-wrap"><input type="text" id="posterFooter" value="@CreatorStudio" oninput="drawPoster()" /></div>
+        <div class="action-row">
+          <div class="btn-secondary" onclick="changeTasveer()">🎨 Tasveer Badlo</div>
+          <div class="btn-secondary" onclick="document.getElementById('customImgInput').click()">🖼️ Apni Photo</div>
+        </div>
+        <input type="file" id="customImgInput" accept="image/*" style="display:none" onchange="handleCustomPhoto(event)" />
+        <div class="canvas-box"><canvas id="posterCanvas" width="1080" height="1920"></canvas></div>
+        <div class="btn-primary" onclick="downloadPoster()">⬇️ Download 9:16 PNG</div>
+      </div>
+    </section>
+
+    <section id="view-saved" class="view"><div id="savedContainer"></div></section>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-target="view-generate" onclick="switchTab('view-generate')">✍️ Banao</div>
+    <div class="nav-item" data-target="view-video" onclick="switchTab('view-video')">🎬 Video+SEO</div>
+    <div class="nav-item" data-target="view-poster" onclick="switchTab('view-poster')">🖼️ Poster</div>
+    <div class="nav-item" data-target="view-saved" onclick="switchTab('view-saved')">🔖 Saved (<span id="savedCount">0</span>)</div>
+  </nav>
+  <div id="toast" class="toast">Done!</div>
+
+  <script>
+    var SAMPLES_BY_NICHE = {
+      motivation: ["Safar", "Manzil", "Mehnat"],
+      horror: ["Raat", "Saaya", "Haveli"],
+      facts: ["Waqt", "Dimaag", "Sach"],
+      story: ["Dil", "Yaad", "Baarish"]
+    };
+    var SHAYARI_PARTS = {
+      motivation: {
+        first: [
+          "Jab {topic} ke baadal chhaayein to rukna mat,",
+          "{topic} ki har mushkil mein apni raah banana seekh,",
+          "Jo {topic} se kabhi ghabraye nahi,",
+          "{topic} ki khamoshi mein bhi ek aawaz hoti hai,"
+        ],
+        second: [
+          "Manzil unhi ko milti hai jo andheron se nahi darte.",
+          "Ek din wahi {topic} tumhari sabse badi taqat banega.",
+          "Waqt unhi ke saath chalta hai jo khud par yakeen rakhte hain.",
+          "Sabar aur himmat se har patthar rasta ban jaata hai."
+        ]
+      },
+      horror: {
+        first: [
+          "Jab {topic} ke saaye gehre hone lagein,",
+          "Sannate mein jab {topic} ki aahat sunai de,",
+          "Andheri raat mein {topic} ka ek naya raaz jagta hai,",
+          "Aadhi raat ko jab {topic} ke darwaze khulein,"
+        ],
+        second: [
+          "Wahan har kadam ke saath koi anjaana saath chalta hai.",
+          "Jo bhi wahan gaya, usne khauf ki ek nayi kahani dekhi.",
+          "Raat ke andhere mein har awaaz ek raaz chhupati hai.",
+          "Khamoshi jab cheekhne lage to samajh lena raaz khulne wala hai."
+        ]
+      },
+      facts: {
+        first: [
+          "Aksar {topic} ko hum roz dekhte hain,",
+          "Jis {topic} ko hum aam samajhte hain,",
+          "Har chhoti si {topic} ke peeche,",
+          "Jab {topic} ki gehrai mein jaate hain,"
+        ],
+        second: [
+          "Uske peeche poori ek anokhi duniya chhupi hoti hai.",
+          "Wahi hamari soch aur aadat ko badal deti hai.",
+          "Asli wajah wahi milti hai jahan hum sabse kam dekhte hain.",
+          "Chhoti si baat bhi bade badlav ki wajah ban jaati hai."
+        ]
+      },
+      story: {
+        first: [
+          "Kuch baatein {topic} ke saath dil mein utar jaati hain,",
+          "Jab {topic} ki yaad aaye to lafz kam pad jaate hain,",
+          "Dil ne har baar {topic} ko khamoshi se suna,",
+          "Waqt ke panno par {topic} ki ek kahani likhi hai,"
+        ],
+        second: [
+          "Jise hum chahein bhi to aasani se bhula nahi paate.",
+          "Khamoshi bhi tab bohot kuch keh jaati hai.",
+          "Par dil ne phir bhi ummeed ka diya jalaye rakha.",
+          "Jo beet gaya wo yaad hai, jo baaki hai wo kal hai."
+        ]
+      }
+    };
+    var TEMPLATE_BANK = {
+      motivation: {
+        hooks: [
+          "Agar aap aaj {topic} ko ignore kar rahe hain, to baad mein pachtawa hoga.",
+          "99% log {topic} mein isliye peeche reh jaate hain kyunki wo rukte nahi."
+        ],
+        bodies: [
+          "Chhote-chhote roz ke kadam hi bada badlav laate hain.",
+          "Shor kam aur kaam zyada rakho."
+        ],
+        ctas: ["Baat dil ko chhoo gayi ho to 'YES' likhein.", "Save kar lein."]
+      },
+      horror: {
+        hooks: [
+          "Raat ke 2 baje {topic} ke paas ajeeb aawaz suni jaati hai...",
+          "{topic} ka naam lena bhi mana hai, iske peeche raaz hai."
+        ],
+        bodies: [
+          "Har raat aahat sunai deti hai, par koi nahi hota.",
+          "Darwaza band tha phir bhi saaye hil rahe the."
+        ],
+        ctas: ["Kya aap akele jaane ki himmat rakhte hain?", "Agla part ke liye follow karein."]
+      },
+      facts: {
+        hooks: [
+          "Kya aap jaante hain {topic} ke peeche yeh fact chhupa hai?",
+          "Sirf 20 second mein jaaniye {topic} ka sach!"
+        ],
+        bodies: [
+          "Iska seedha asar hamari daily life par padta hai.",
+          "Dhyan dene par asli wajah samajh aati hai."
+        ],
+        ctas: ["Aise hi facts ke liye follow karein.", "Comment mein batayein."]
+      },
+      story: {
+        hooks: [
+          "Yeh kahani hai {topic} ki, jisne sab badal diya...",
+          "Jab sab ne saath chhod diya, tab {topic} ne mod liya."
+        ],
+        bodies: [
+          "Usne haar manne ke bajay sahi waqt ka intezar kiya.",
+          "Zindagi humein mazboot banane ke liye aazmaati hai."
+        ],
+        ctas: ["Aapko kya samajh aaya? Comment mein likhein.", "Like aur share zaroor karein."]
+      }
+    };
+    var HIGHLIGHT_WORDS = ["musafir", "manzil", "nahi", "darte", "waqt", "khamoshi", "naam", "raat", "raaz", "dil", "sabr", "yaad", "baarish", "safar"];
+    var SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+    var STICKERS = ["", "🔥", "⚡", "👑", "💀", "❤️", "🎯"];
+    var RATIOS = ["ratio-16-9", "ratio-9-16", "ratio-1-1"];
+    var STAGE_BGS = ["#040508", "#0f172a", "#1e1b4b", "#27131a"];
+    var QUALITIES = ["AI UHD ▾", "1080p HD ▾", "4K 60fps ▾"];
+    var STORAGE_KEY = "creator_toolkit_single_working_v1";
+    var selectedNiche = "motivation", selectedMode = "shayari", activeTab = "view-generate";
+    var latestGenerated = [], latestSEO = [], customUploadedImg = null;
+    var shuffleSeed = 0, sceneSeed = 1, selectedVideoName = "";
+    var clipSegments = [{ id: 1, name: "Clip 1", start: 0, end: 15, deleted: false }];
+    var selectedClipIdx = 0, splitHistory = [];
+    var speedIdx = 2, stickerIdx = 0, ratioIdx = 0, bgIdx = 0, qualIdx = 0, rotateDeg = 0, isFlipped = false;
+    var activeVfx = "none", activeVfxLabel = "None", activeMotion = "none", activeMotionLabel = "Static";
+    var isDraggingPlayhead = false, manualScrubTime = null;
+
+    function showToast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function () { el.className = "toast"; }, 1500);
+    }
+    function updateStatusBar() {
+      var m = { short30: "SHORT SCRIPT", hooksOnly: "SIRF HOOK", shayari: "SHAYARI / LINE" };
+      document.getElementById("statusBar").textContent = "SELECTED: " + selectedNiche.toUpperCase() + " • " + (m[selectedMode] || selectedMode);
+    }
+    function syncActiveStates() {
+      var c = document.querySelectorAll("#nicheChips .tap-btn");
+      for (var i = 0; i < c.length; i++) c[i].className = "tap-btn" + (c[i].getAttribute("data-niche") === selectedNiche ? " active" : "");
+      var mo = document.querySelectorAll("#modeGrid .mode-box");
+      for (var j = 0; j < mo.length; j++) mo[j].className = "mode-box" + (mo[j].getAttribute("data-mode") === selectedMode ? " active" : "");
+      var nv = document.querySelectorAll(".bottom-nav .nav-item");
+      for (var n = 0; n < nv.length; n++) nv[n].className = "nav-item" + (nv[n].getAttribute("data-target") === activeTab ? " active" : "");
+      var vw = document.querySelectorAll(".view");
+      for (var v = 0; v < vw.length; v++) vw[v].className = "view" + (vw[v].id === activeTab ? " active" : "");
+      updateStatusBar();
+    }
+    function selectNiche(n) { selectedNiche = n; document.getElementById("topicInput").value = ""; syncClearBtn(); syncActiveStates(); renderSamples(); generateScripts(); }
+    function selectMode(m) { selectedMode = m; syncActiveStates(); generateScripts(); drawPoster(); }
+    function switchTab(id) { activeTab = id; syncActiveStates(); if (id === "view-saved") renderSaved(); if (id === "view-poster") drawPoster(); }
+    function syncClearBtn() { var v = document.getElementById("topicInput").value.trim(); document.getElementById("clearBtn").className = "clear-btn" + (v.length > 0 ? " visible" : ""); }
+    function clearTopic() { var inp = document.getElementById("topicInput"); inp.value = ""; syncClearBtn(); inp.focus(); }
+    function pickTopicSample(txt) { document.getElementById("topicInput").value = txt; syncClearBtn(); generateScripts(); }
+    function renderSamples() {
+      var list = SAMPLES_BY_NICHE[selectedNiche] || [], html = '<span class="sample-label">Quick:</span>';
+      for (var i = 0; i < list.length; i++) {
+        var s = list[i].replace(/'/g, "\\'");
+        html += '<div class="sample-chip" onclick="pickTopicSample(\'' + s + '\')">' + list[i] + '</div>';
+      }
+      document.getElementById("sampleRow").innerHTML = html;
+    }
+    function replaceTopic(str, t) { return str.split("{topic}").join(t); }
+    function buildDynamicShayaris(niche, topic, count) {
+      shuffleSeed += 1;
+      var pack = SHAYARI_PARTS[niche] || SHAYARI_PARTS.motivation, fList = pack.first, sList = pack.second, res = [];
+      for (var i = 0; i < count; i++) {
+        res.push(replaceTopic(fList[(shuffleSeed + i) % fList.length], topic) + "\n" + replaceTopic(sList[(shuffleSeed * 2 + i + 1) % sList.length], topic));
+      }
+      return res;
+    }
+    function generateScripts() {
+      var fb = (SAMPLES_BY_NICHE[selectedNiche] && SAMPLES_BY_NICHE[selectedNiche][0]) || "safar";
+      var topic = document.getElementById("topicInput").value.trim() || fb;
+      var bank = TEMPLATE_BANK[selectedNiche] || TEMPLATE_BANK.motivation, out = [];
+      if (selectedMode === "short30") {
+        shuffleSeed += 1;
+        for (var i = 0; i < 3; i++) {
+          out.push({
+            label: selectedNiche.toUpperCase() + " • Script " + (i + 1),
+            text: replaceTopic(bank.hooks[(shuffleSeed + i) % bank.hooks.length], topic) + "\n\n" + replaceTopic(bank.bodies[(shuffleSeed + i) % bank.bodies.length], topic) + "\n\n" + replaceTopic(bank.ctas[(shuffleSeed + i) % bank.ctas.length], topic)
+          });
+        }
+      } else if (selectedMode === "hooksOnly") {
+        shuffleSeed += 1;
+        for (var j = 0; j < bank.hooks.length; j++) {
+          out.push({ label: selectedNiche.toUpperCase() + " • Hook " + (j + 1), text: replaceTopic(bank.hooks[(shuffleSeed + j) % bank.hooks.length], topic) });
+        }
+      } else {
+        var sh = buildDynamicShayaris(selectedNiche, topic, 3);
+        for (var k = 0; k < sh.length; k++) out.push({ label: selectedNiche.toUpperCase() + " • Shayari " + (k + 1), text: sh[k] });
+      }
+      latestGenerated = out;
+      if (selectedMode === "shayari") sceneSeed += 1;
+      if (latestGenerated.length > 0) { document.getElementById("posterText").value = latestGenerated[0].text; drawPoster(); }
+      renderGenerated();
+    }
+    function sendToPoster(text) { customUploadedImg = null; if (selectedMode === "shayari") sceneSeed += 1; document.getElementById("posterText").value = text; switchTab("view-poster"); showToast("Poster updated!"); }
+    function changeTasveer() { if (selectedMode !== "shayari") { showToast("Tasveer sirf Shayari mode mein banti hai"); return; } customUploadedImg = null; sceneSeed += 1; drawPoster(); showToast("Nayi tasveer bani!"); }
+
+    function fmtSec(sec) { var s = Math.floor(sec || 0), m = Math.floor(s / 60), r = s % 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r; }
+    function updateEditStateBanner() {
+      var sel = document.getElementById("videoFilterSelect");
+      var fName = sel ? sel.options[sel.selectedIndex].text.replace("Filter: ", "") : "Normal";
+      var vid = document.getElementById("editVideo");
+      var mStr = (vid && vid.muted) ? "Muted" : "Audio On";
+      document.getElementById("editStateBanner").textContent =
+        "Effect: " + activeVfxLabel + " | Motion: " + activeMotionLabel + " | Filter: " + fName + " | Speed: " + SPEEDS[speedIdx] + "x | " + mStr;
+    }
+
+    var VFX_BASE_TYPES = [
+      { key: "vignette", name: "Vignette", ico: "🌑" },
+      { key: "cinematic", name: "Cinema Bars", ico: "🎞️" },
+      { key: "glitch", name: "RGB Glitch", ico: "📺" },
+      { key: "flash", name: "Beat Flash", ico: "⚡" },
+      { key: "neon", name: "Neon Glow", ico: "💠" },
+      { key: "dreamy", name: "Dreamy Glow", ico: "✨" },
+      { key: "retro", name: "Retro Film", ico: "📼" },
+      { key: "invert", name: "X-Ray Negative", ico: "🧪" }
+    ];
+    var VFX_500 = [];
+    for (var _vId = 1; _vId <= 500; _vId++) {
+      var _vt = VFX_BASE_TYPES[(_vId - 1) % VFX_BASE_TYPES.length];
+      var _vv = Math.floor((_vId - 1) / VFX_BASE_TYPES.length) + 1;
+      var _vp = ("00" + _vId).slice(-3);
+      VFX_500.push({ id: _vId, code: "#" + _vp, name: "#" + _vp + " " + _vt.name + " v" + _vv, ico: _vt.ico, key: _vt.key });
+    }
+
+    var MOTION_BASE_TYPES = [
+      { key: "zoom-in", name: "Zoom In", ico: "🔍" },
+      { key: "zoom-out", name: "Zoom Out", ico: "🔭" },
+      { key: "pan-lr", name: "Camera Pan L-R", ico: "↔️" },
+      { key: "shake", name: "Action Shake", ico: "📳" },
+      { key: "pulse", name: "Beat Pulse", ico: "💓" },
+      { key: "float", name: "Soft Float", ico: "🌊" }
+    ];
+    var MOTION_500 = [];
+    for (var _mId = 1; _mId <= 500; _mId++) {
+      var _mt = MOTION_BASE_TYPES[(_mId - 1) % MOTION_BASE_TYPES.length];
+      var _mv = Math.floor((_mId - 1) / MOTION_BASE_TYPES.length) + 1;
+      var _mp = ("00" + _mId).slice(-3);
+      MOTION_500.push({ id: _mId, code: "#" + _mp, name: "#" + _mp + " " + _mt.name + " v" + _mv, ico: _mt.ico, key: _mt.key });
+    }
+
+    var vfxPage = 0, motionPage = 0;
+
+    function selectVideoEffectById(id) {
+      if (!id) {
+        activeVfx = "none";
+        activeVfxLabel = "None";
+        applyVideoEditStyles();
+        showToast("Effect: None");
+        return;
+      }
+      var item = VFX_500[id - 1];
+      if (!item) return;
+      activeVfx = item.key;
+      activeVfxLabel = item.name;
+      applyVideoEditStyles();
+      showToast("Effect: " + item.name);
+    }
+
+    function selectVideoMotionById(id) {
+      if (!id) {
+        activeMotion = "none";
+        activeMotionLabel = "Static";
+        applyVideoEditStyles();
+        showToast("Motion: Static");
+        return;
+      }
+      var item = MOTION_500[id - 1];
+      if (!item) return;
+      activeMotion = item.key;
+      activeMotionLabel = item.name;
+      applyVideoEditStyles();
+      showToast("Motion: " + item.name);
+    }
+
+    function renderVfxLibrary() {
+      var grid = document.getElementById("vfxGrid");
+      if (!grid) return;
+      var qEl = document.getElementById("vfxSearchInput");
+      var q = qEl ? qEl.value.trim().toLowerCase() : "";
+      var list = q ? VFX_500.filter(function (x) { return x.name.toLowerCase().indexOf(q) > -1 || x.code.toLowerCase().indexOf(q) > -1; }) : VFX_500;
+      var totalPages = Math.max(1, Math.ceil(list.length / SFX_PER_PAGE));
+      if (vfxPage < 0) vfxPage = 0;
+      if (vfxPage >= totalPages) vfxPage = totalPages - 1;
+      var start = vfxPage * SFX_PER_PAGE;
+      var slice = list.slice(start, start + SFX_PER_PAGE);
+      var html = "";
+      for (var i = 0; i < slice.length; i++) {
+        var it = slice[i];
+        html += '<div class="sfx-chip"><div class="sfx-chip-name" onclick="selectVideoEffectById(' + it.id + ')">' + it.ico + ' ' + it.name + '</div><div class="sfx-add-btn" onclick="selectVideoEffectById(' + it.id + ')">Apply</div></div>';
+      }
+      if (!html) html = '<div style="grid-column:1/-1;text-align:center;color:#9aa3b8;padding:12px;font-size:0.74rem;">Koi effect nahi mila</div>';
+      grid.innerHTML = html;
+      document.getElementById("vfxPageInfo").textContent = (list.length ? (start + 1) : 0) + "-" + Math.min(start + slice.length, list.length) + " / " + list.length;
+    }
+
+    function renderMotionLibrary() {
+      var grid = document.getElementById("motionGrid");
+      if (!grid) return;
+      var qEl = document.getElementById("motionSearchInput");
+      var q = qEl ? qEl.value.trim().toLowerCase() : "";
+      var list = q ? MOTION_500.filter(function (x) { return x.name.toLowerCase().indexOf(q) > -1 || x.code.toLowerCase().indexOf(q) > -1; }) : MOTION_500;
+      var totalPages = Math.max(1, Math.ceil(list.length / SFX_PER_PAGE));
+      if (motionPage < 0) motionPage = 0;
+      if (motionPage >= totalPages) motionPage = totalPages - 1;
+      var start = motionPage * SFX_PER_PAGE;
+      var slice = list.slice(start, start + SFX_PER_PAGE);
+      var html = "";
+      for (var i = 0; i < slice.length; i++) {
+        var it = slice[i];
+        html += '<div class="sfx-chip"><div class="sfx-chip-name" onclick="selectVideoMotionById(' + it.id + ')">' + it.ico + ' ' + it.name + '</div><div class="sfx-add-btn" onclick="selectVideoMotionById(' + it.id + ')">Apply</div></div>';
+      }
+      if (!html) html = '<div style="grid-column:1/-1;text-align:center;color:#9aa3b8;padding:12px;font-size:0.74rem;">Koi motion nahi mila</div>';
+      grid.innerHTML = html;
+      document.getElementById("motionPageInfo").textContent = (list.length ? (start + 1) : 0) + "-" + Math.min(start + slice.length, list.length) + " / " + list.length;
+    }
+
+    function changeVfxPage(d) { vfxPage += d; renderVfxLibrary(); }
+    function jumpToVfxPage(p) { vfxPage = p; renderVfxLibrary(); }
+    function changeMotionPage(d) { motionPage += d; renderMotionLibrary(); }
+    function jumpToMotionPage(p) { motionPage = p; renderMotionLibrary(); }
+
+    function getTimelineDuration() {
+      var vid = document.getElementById("editVideo");
+      if (vid && vid.duration && isFinite(vid.duration) && vid.duration > 0) return vid.duration;
+      var maxEnd = 15;
+      for (var i = 0; i < clipSegments.length; i++) {
+        if (clipSegments[i].end > maxEnd) maxEnd = clipSegments[i].end;
+      }
+      return maxEnd;
+    }
+
+    function seekPlayheadToClientX(clientX) {
+      var lineWrap = document.getElementById("longClipLine");
+      if (!lineWrap) return;
+      var rect = lineWrap.getBoundingClientRect();
+      var totalW = Math.max(1, lineWrap.scrollWidth || rect.width);
+      var relX = (clientX - rect.left) + (lineWrap.scrollLeft || 0);
+      var ratio = Math.max(0, Math.min(1, relX / totalW));
+      var totalDur = getTimelineDuration();
+      var targetSec = Number((ratio * totalDur).toFixed(1));
+      manualScrubTime = targetSec;
+
+      var vid = document.getElementById("editVideo");
+      if (vid && vid.src) {
+        try { vid.currentTime = targetSec; } catch (e) {}
+        document.getElementById("videoClockText").textContent = fmtSec(targetSec) + " / " + fmtSec(vid.duration || totalDur);
+      }
+
+      for (var i = 0; i < clipSegments.length; i++) {
+        var s = clipSegments[i];
+        if (!s.deleted && targetSec >= s.start && targetSec <= s.end + 0.05) {
+          selectedClipIdx = i;
+          break;
+        }
+      }
+
+      var head = document.getElementById("timelinePlayhead");
+      if (head) head.style.left = (ratio * 99) + "%";
+    }
+
+    function bindPlayheadDrag() {
+      var lineWrap = document.getElementById("longClipLine");
+      var head = document.getElementById("timelinePlayhead");
+      if (!lineWrap || !head || head.dataset.dragBound === "1") return;
+      head.dataset.dragBound = "1";
+
+      function startDrag(ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        isDraggingPlayhead = true;
+        head.classList.add("dragging");
+        var vid = document.getElementById("editVideo");
+        if (vid && vid.src && !vid.paused) {
+          vid.pause();
+          document.getElementById("playPauseBtn").textContent = "▶ Play";
+        }
+        var pt = (ev.touches && ev.touches[0]) ? ev.touches[0] : ev;
+        seekPlayheadToClientX(pt.clientX);
+      }
+
+      function moveDrag(ev) {
+        if (!isDraggingPlayhead) return;
+        var pt = (ev.touches && ev.touches[0]) ? ev.touches[0] : ev;
+        if (!pt) return;
+        seekPlayheadToClientX(pt.clientX);
+      }
+
+      function endDrag() {
+        if (!isDraggingPlayhead) return;
+        isDraggingPlayhead = false;
+        head.classList.remove("dragging");
+        renderLongClipLine(); renderStageStickers(); renderStickerLibrary();
+        if (manualScrubTime !== null) {
+          showToast("Line " + manualScrubTime.toFixed(1) + "s par ruk gayi — Cut dabayein");
+        }
+      }
+
+      head.addEventListener("mousedown", startDrag);
+      head.addEventListener("touchstart", startDrag, { passive: false });
+      window.addEventListener("mousemove", moveDrag);
+      window.addEventListener("touchmove", moveDrag, { passive: false });
+      window.addEventListener("mouseup", endDrag);
+      window.addEventListener("touchend", endDrag);
+
+      lineWrap.addEventListener("click", function (ev) {
+        if (ev.target === head) return;
+        var pt = (ev.touches && ev.touches[0]) ? ev.touches[0] : ev;
+        seekPlayheadToClientX(pt.clientX);
+        renderLongClipLine();
+        if (manualScrubTime !== null) {
+          showToast("Line " + manualScrubTime.toFixed(1) + "s par set — Cut dabayein");
+        }
+      });
+    }
+
+    function updateTimelineMovingLine() {
+      var vid = document.getElementById("editVideo");
+      var lineWrap = document.getElementById("longClipLine");
+      var head = document.getElementById("timelinePlayhead");
+      if (!lineWrap) return;
+      if (!head) {
+        head = document.createElement("div");
+        head.id = "timelinePlayhead";
+        head.className = "timeline-playhead-line";
+        lineWrap.appendChild(head);
+      }
+      bindPlayheadDrag();
+      if (isDraggingPlayhead) return;
+
+      var totalDur = getTimelineDuration();
+      var curT = 0;
+      if (vid && vid.src && !vid.paused) {
+        manualScrubTime = null;
+        curT = vid.currentTime || 0;
+      } else if (manualScrubTime !== null) {
+        curT = manualScrubTime;
+      } else if (vid && vid.currentTime) {
+        curT = vid.currentTime;
+      }
+      var pct = Math.max(0, Math.min(99, (curT / totalDur) * 100));
+      head.style.left = pct + "%";
+    }
+
+    function renderLongClipLine() {
+      var active = [];
+      for (var i = 0; i < clipSegments.length; i++) if (!clipSegments[i].deleted) active.push({ seg: clipSegments[i], idx: i });
+      if (active.length === 0) {
+        document.getElementById("longClipLine").innerHTML = '<div class="clip-seg selected"><div class="clip-seg-top">Sabhi lines delete ho gayi</div><div class="clip-seg-sub">Reset dabayein</div></div><div id="timelinePlayhead" class="timeline-playhead-line"></div>';
+        return;
+      }
+      if (selectedClipIdx >= clipSegments.length || clipSegments[selectedClipIdx].deleted) selectedClipIdx = active[0].idx;
+      var html = "";
+      for (var j = 0; j < active.length; j++) {
+        var item = active[j], seg = item.seg, isSel = (item.idx === selectedClipIdx);
+        html += '<div class="clip-seg' + (isSel ? " selected" : "") + '" onclick="selectClipSegment(' + item.idx + ')"><div class="clip-seg-top">🎞️ ' + seg.name + '</div><div class="clip-seg-sub">' + seg.start.toFixed(1) + 's - ' + seg.end.toFixed(1) + 's</div></div>';
+      }
+      html += '<div id="timelinePlayhead" class="timeline-playhead-line"></div>';
+      document.getElementById("longClipLine").innerHTML = html;
+      updateTimelineMovingLine();
+    }
+    function selectClipSegment(idx) {
+      if (!clipSegments[idx] || clipSegments[idx].deleted) return;
+      selectedClipIdx = idx;
+      var vid = document.getElementById("editVideo");
+      if (vid && vid.src) vid.currentTime = clipSegments[idx].start;
+      renderLongClipLine();
+      showToast(clipSegments[idx].name + " selected");
+    }
+    function handleVideoTimeUpdate() {
+      var vid = document.getElementById("editVideo");
+      if (!vid) return;
+      document.getElementById("videoClockText").textContent = fmtSec(vid.currentTime) + " / " + fmtSec(vid.duration);
+      var t = vid.currentTime || 0;
+      for (var i = 0; i < clipSegments.length; i++) {
+        var s = clipSegments[i];
+        if (s.deleted && t >= s.start && t < s.end) { vid.currentTime = s.end + 0.05; break; }
+      }
+      updateTimelineMovingLine();
+    }
+    function handleVideoSelect(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var baseName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]+/g, " ").trim();
+      selectedVideoName = /^[0-9]+$/.test(baseName) ? "" : baseName;
+      var url = URL.createObjectURL(file);
+      var vid = document.getElementById("editVideo");
+      document.getElementById("emptyUploadCard").style.display = "none";
+      vid.style.display = "block";
+      vid.src = url;
+      splitHistory = [];
+      var tInpEl = document.getElementById("seoTopicInput"); if (tInpEl && !tInpEl.value.trim()) tInpEl.value = selectedVideoName;
+      vid.onloadedmetadata = function () {
+        var dur = Math.max(2, Number((vid.duration || 15).toFixed(1)));
+        clipSegments = [{ id: 1, name: "Clip 1", start: 0, end: dur, deleted: false }];
+        selectedClipIdx = 0;
+        document.getElementById("trimEndRange").max = Math.max(Math.ceil(dur), 30);
+        document.getElementById("trimEndRange").value = Math.min(Math.ceil(dur), 15);
+        syncTrimLabels(); renderLongClipLine(); handleVideoTimeUpdate(); applyVideoEditStyles();
+        if (latestSEO && latestSEO.length > 0) analyzeVideoForSEO();
+      };
+      showToast("Video uploaded!");
+    }
+    function markCutPoint() {
+      var vid = document.getElementById("editVideo");
+      var dur = getTimelineDuration();
+      var cutT;
+      if (manualScrubTime !== null) {
+        cutT = Number(manualScrubTime.toFixed(1));
+      } else if (vid && vid.src) {
+        cutT = Number((vid.currentTime || 0).toFixed(1));
+      } else {
+        cutT = Number(((clipSegments[selectedClipIdx].start + clipSegments[selectedClipIdx].end) / 2).toFixed(1));
+      }
+      if (cutT <= 0.05) cutT = Number((dur * 0.4).toFixed(1));
+      var targetIdx = selectedClipIdx;
+      for (var i = 0; i < clipSegments.length; i++) {
+        if (!clipSegments[i].deleted && cutT > clipSegments[i].start + 0.2 && cutT < clipSegments[i].end - 0.2) { targetIdx = i; break; }
+      }
+      var target = clipSegments[targetIdx];
+      if (!target || target.deleted || cutT <= target.start + 0.1 || cutT >= target.end - 0.1) {
+        showToast("Video ko thoda aage badha kar Cut dabayein");
+        return;
+      }
+      splitHistory.push(JSON.parse(JSON.stringify(clipSegments)));
+      var leftPart = { id: Date.now() + 1, name: "Clip " + (clipSegments.length + 1), start: target.start, end: cutT, deleted: false };
+      var rightPart = { id: Date.now() + 2, name: "Clip " + (clipSegments.length + 2), start: cutT, end: target.end, deleted: false };
+      clipSegments.splice(targetIdx, 1, leftPart, rightPart);
+      selectedClipIdx = targetIdx + 1;
+      renderLongClipLine();
+      showToast("Line kat gayi (" + cutT + "s par)");
+    }
+    function deleteSelectedClip() {
+      var seg = clipSegments[selectedClipIdx];
+      if (!seg || seg.deleted) { showToast("Pehle kisi line/clip par click karein"); return; }
+      splitHistory.push(JSON.parse(JSON.stringify(clipSegments)));
+      seg.deleted = true;
+      var nextIdx = -1;
+      for (var i = 0; i < clipSegments.length; i++) if (!clipSegments[i].deleted) { nextIdx = i; break; }
+      if (nextIdx > -1) selectedClipIdx = nextIdx;
+      renderLongClipLine();
+      showToast(seg.name + " delete ho gaya");
+    }
+    function undoLastSplit() {
+      if (splitHistory.length === 0) { showToast("Undo ke liye koi cut nahi"); return; }
+      clipSegments = splitHistory.pop(); selectedClipIdx = 0; renderLongClipLine(); showToast("Undo ho gaya");
+    }
+    function togglePlayPause() {
+      var vid = document.getElementById("editVideo"), bgA = document.getElementById("bgAudioPlayer");
+      if (!vid || !vid.src) { showToast("Pehle Upload Video dabayein"); return; }
+      if (vid.paused) {
+        vid.play().catch(function () {});
+        if (bgA && bgA.src) bgA.play().catch(function () {});
+        document.getElementById("playPauseBtn").textContent = "⏸ Pause";
+      } else {
+        vid.pause();
+        if (bgA && bgA.src) bgA.pause();
+        document.getElementById("playPauseBtn").textContent = "▶ Play";
+      }
+    }
+    var currentVolumePct = 100;
+
+    function switchSpeedModeTab(tab) {
+      var cBtn = document.getElementById("speedTabCurve");
+      var rBtn = document.getElementById("speedTabRegular");
+      var cPan = document.getElementById("speedPanelCurve");
+      var rPan = document.getElementById("speedPanelRegular");
+      if (cBtn) cBtn.className = "tap-btn" + (tab === "curve" ? " active" : "");
+      if (rBtn) rBtn.className = "tap-btn" + (tab === "regular" ? " active" : "");
+      if (cPan) cPan.style.display = (tab === "curve") ? "block" : "none";
+      if (rPan) rPan.style.display = (tab === "regular") ? "block" : "none";
+    }
+
+    function applySpeedCurve(curveKey, rate, label) {
+      var cards = document.querySelectorAll("#speedCurveGrid .speed-curve-card");
+      for (var i = 0; i < cards.length; i++) {
+        var lblEl = cards[i].querySelector(".speed-curve-lbl");
+        var isMatch = lblEl && lblEl.textContent === label;
+        cards[i].className = "speed-curve-card" + (isMatch ? " active" : "");
+      }
+      var vid = document.getElementById("editVideo");
+      if (vid) vid.playbackRate = rate;
+      var idx = SPEEDS.indexOf(rate);
+      if (idx > -1) speedIdx = idx;
+      var dur = getTimelineDuration();
+      var effDur = (dur / Math.max(0.25, rate)).toFixed(2);
+      var dTag = document.getElementById("speedDurationTag");
+      if (dTag) dTag.textContent = "Duration " + effDur + "s";
+      updateEditStateBanner();
+      showToast("Curve: " + label + " (" + rate + "x)");
+    }
+
+    function setRegularSpeedValue(rate) {
+      var vid = document.getElementById("editVideo");
+      if (vid) vid.playbackRate = rate;
+      var idx = SPEEDS.indexOf(rate);
+      if (idx > -1) speedIdx = idx;
+      var lbl = document.getElementById("regularSpeedLabel");
+      if (lbl) lbl.textContent = rate + "x";
+      var dur = getTimelineDuration();
+      var effDur = (dur / Math.max(0.25, rate)).toFixed(2);
+      var dTag = document.getElementById("speedDurationTag");
+      if (dTag) dTag.textContent = "Duration " + effDur + "s";
+      updateEditStateBanner();
+      showToast("Speed: " + rate + "x");
+    }
+
+    function onVolumeSliderChange(val) {
+      var pct = Math.max(0, Math.min(200, parseInt(val, 10) || 0));
+      currentVolumePct = pct;
+      var badge = document.getElementById("volumePctBadge");
+      if (badge) badge.textContent = String(pct);
+      var vid = document.getElementById("editVideo");
+      if (vid) {
+        vid.muted = (pct === 0);
+        vid.volume = Math.min(1, pct / 100);
+      }
+      var mIcon = document.getElementById("volumeMuteIcon");
+      var mLbl = document.getElementById("volumeMuteLabel");
+      if (mIcon) mIcon.textContent = (pct === 0) ? "🔇" : "🔊";
+      if (mLbl) mLbl.textContent = (pct === 0) ? "Unmute" : "Mute";
+      updateEditStateBanner();
+    }
+
+    function selectRatioPreset(ratioClass, label, el) {
+      var box = document.getElementById("videoStageBox");
+      if (box) box.className = "cc-stage " + ratioClass;
+      var rIdx = RATIOS.indexOf(ratioClass);
+      if (rIdx > -1) ratioIdx = rIdx;
+      var items = document.querySelectorAll("#ratioPickGrid .ratio-card-item");
+      for (var i = 0; i < items.length; i++) {
+        items[i].classList.remove("active");
+      }
+      if (el) el.classList.add("active");
+      showToast("Ratio: " + label);
+    }
+
+    function openEditorDrawer(name) {
+      var all = document.querySelectorAll(".cc-drawer");
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].id === "drawer-" + name) all[i].classList.toggle("open");
+        else all[i].classList.remove("open");
+      }
+    }
+    function cycleAndOpenFilter() {
+      var sel = document.getElementById("videoFilterSelect");
+      if (sel) sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+      applyVideoEditStyles();
+      document.getElementById("drawer-adjust").classList.add("open");
+      showToast(sel ? sel.options[sel.selectedIndex].text : "Filter applied");
+    }
+    function cycleQualityBadge() { qualIdx = (qualIdx + 1) % QUALITIES.length; document.getElementById("qualityPill").textContent = QUALITIES[qualIdx]; showToast("Quality: " + QUALITIES[qualIdx]); }
+    function syncTrimLabels() {
+      var s = parseInt(document.getElementById("trimStartRange").value, 10) || 0;
+      var e = parseInt(document.getElementById("trimEndRange").value, 10) || 15;
+      if (e <= s) e = s + 1;
+      document.getElementById("trimStartVal").textContent = s; document.getElementById("trimEndVal").textContent = e;
+    }
+    function applyTrimRange() {
+      syncTrimLabels();
+      var s = parseInt(document.getElementById("trimStartRange").value, 10) || 0;
+      var e = parseInt(document.getElementById("trimEndRange").value, 10) || 15;
+      if (clipSegments[selectedClipIdx]) { clipSegments[selectedClipIdx].start = s; clipSegments[selectedClipIdx].end = e; renderLongClipLine(); }
+      var vid = document.getElementById("editVideo");
+      if (vid && vid.src) {
+        vid.currentTime = s; vid.play().catch(function () {}); document.getElementById("playPauseBtn").textContent = "⏸ Pause";
+        clearTimeout(window._trimStopTimer);
+        window._trimStopTimer = setTimeout(function () { if (!vid.paused && vid.currentTime >= e) { vid.pause(); document.getElementById("playPauseBtn").textContent = "▶ Play"; } }, Math.max(1000, ((e - s) / (SPEEDS[speedIdx] || 1)) * 1000));
+      }
+      showToast("Trimmed " + s + "s - " + e + "s");
+    }
+    function cyclePlaybackSpeed() {
+      speedIdx = (speedIdx + 1) % SPEEDS.length;
+      var vid = document.getElementById("editVideo");
+      if (vid) vid.playbackRate = SPEEDS[speedIdx];
+      updateEditStateBanner();
+      showToast("Speed: " + SPEEDS[speedIdx] + "x");
+    }
+    function cycleStickerBadge() {
+      stickerIdx = (stickerIdx + 1) % STICKERS.length;
+      var st = document.getElementById("videoStickerBadge");
+      st.textContent = STICKERS[stickerIdx];
+      st.className = "video-sticker-badge" + (STICKERS[stickerIdx] ? " show" : "");
+      showToast(STICKERS[stickerIdx] ? "Sticker: " + STICKERS[stickerIdx] : "Sticker off");
+    }
+    function cycleAspectRatio() {
+      ratioIdx = (ratioIdx + 1) % RATIOS.length;
+      document.getElementById("videoStageBox").className = "cc-stage " + RATIOS[ratioIdx];
+      showToast("Aspect: " + RATIOS[ratioIdx].replace("ratio-", "").replace("-", ":"));
+    }
+    function cycleStageBg() {
+      bgIdx = (bgIdx + 1) % STAGE_BGS.length;
+      document.getElementById("videoStageBox").style.background = STAGE_BGS[bgIdx];
+      showToast("Background changed");
+    }
+    function rotateVideo90() { rotateDeg = (rotateDeg + 90) % 360; applyVideoEditStyles(); showToast("Rotate: " + rotateDeg + "°"); }
+    function toggleFlipVideo() { isFlipped = !isFlipped; applyVideoEditStyles(); showToast(isFlipped ? "Flip On" : "Flip Off"); }
+    function toggleMuteVideo() {
+      var vid = document.getElementById("editVideo");
+      if (!vid) return;
+      vid.muted = !vid.muted;
+      var slider = document.getElementById("videoVolumeSlider");
+      var pct = vid.muted ? 0 : (currentVolumePct > 0 ? currentVolumePct : 100);
+      if (slider) slider.value = String(pct);
+      var badge = document.getElementById("volumePctBadge");
+      if (badge) badge.textContent = String(pct);
+      var mIcon = document.getElementById("volumeMuteIcon");
+      var mLbl = document.getElementById("volumeMuteLabel");
+      if (mIcon) mIcon.textContent = vid.muted ? "🔇" : "🔊";
+      if (mLbl) mLbl.textContent = vid.muted ? "Unmute" : "Mute";
+      updateEditStateBanner();
+      showToast(vid.muted ? "Clip Muted" : "Audio On");
+    }
+    var SFX_CATEGORIES = [
+      { key: "Whoosh", ico: "💨", baseFreq: 220, type: "sawtooth", dur: 0.35 },
+      { key: "Bass Hit", ico: "💥", baseFreq: 75, type: "sine", dur: 0.45 },
+      { key: "Chime", ico: "✨", baseFreq: 880, type: "triangle", dur: 0.4 },
+      { key: "Laser", ico: "⚡", baseFreq: 1200, type: "sawtooth", dur: 0.25 },
+      { key: "Pop", ico: "🫧", baseFreq: 420, type: "sine", dur: 0.14 },
+      { key: "Alert Bell", ico: "🔔", baseFreq: 660, type: "triangle", dur: 0.35 },
+      { key: "Sub Drop", ico: "🌊", baseFreq: 95, type: "sine", dur: 0.55 },
+      { key: "Glitch", ico: "🎛️", baseFreq: 540, type: "square", dur: 0.22 },
+      { key: "Sparkle", ico: "🌟", baseFreq: 1050, type: "sine", dur: 0.32 },
+      { key: "Thud", ico: "🥁", baseFreq: 110, type: "triangle", dur: 0.3 }
+    ];
+    var SFX_500 = [];
+    for (var _sfxId = 1; _sfxId <= 500; _sfxId++) {
+      var _cat = SFX_CATEGORIES[(_sfxId - 1) % SFX_CATEGORIES.length];
+      var _varNum = Math.floor((_sfxId - 1) / SFX_CATEGORIES.length) + 1;
+      var _padded = ("00" + _sfxId).slice(-3);
+      SFX_500.push({
+        id: _sfxId,
+        code: "#" + _padded,
+        name: "#" + _padded + " " + _cat.key + " v" + _varNum,
+        ico: _cat.ico,
+        freq: _cat.baseFreq + ((_sfxId * 19) % 480),
+        wave: _cat.type,
+        dur: _cat.dur
+      });
+    }
+    var sfxPage = 0;
+    var SFX_PER_PAGE = 20;
+    var addedSfxList = [];
+    var activeMusicPreset = null;
+    var _audioCtx = null;
+    var _musicInterval = null;
+
+    function getAudioCtx() {
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!_audioCtx) _audioCtx = new Ctx();
+      if (_audioCtx.state === "suspended") _audioCtx.resume().catch(function () {});
+      return _audioCtx;
+    }
+
+    function playToneToDest(ctx, dest, freq, wave, dur, startOffset, gainPeak) {
+      var now = ctx.currentTime + (startOffset || 0);
+      var osc = ctx.createOscillator();
+      var g = ctx.createGain();
+      osc.type = wave || "sine";
+      osc.frequency.setValueAtTime(freq || 440, now);
+      if (wave === "sawtooth" && freq > 600) {
+        osc.frequency.exponentialRampToValueAtTime(160, now + dur);
+      } else if (freq < 140) {
+        osc.frequency.exponentialRampToValueAtTime(36, now + dur);
+      }
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(gainPeak || 0.22, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function previewSfx(idx, destNode) {
+      var item = SFX_500[idx];
+      if (!item) return;
+      var ctx = getAudioCtx();
+      if (!ctx) return;
+      playToneToDest(ctx, destNode || ctx.destination, item.freq, item.wave, item.dur, 0, 0.25);
+    }
+
+    function addSfxToTimeline(idx) {
+      var item = SFX_500[idx];
+      if (!item) return;
+      var vid = document.getElementById("editVideo");
+      var atSec = (vid && vid.src) ? Number((vid.currentTime || 0).toFixed(1)) : 0;
+      addedSfxList.push({ sfx: item, at: atSec });
+      previewSfx(idx);
+      updateAudioMixStatus();
+      showToast(item.name + " (" + atSec + "s) add hua!");
+    }
+
+    function updateAudioMixStatus() {
+      var bgA = document.getElementById("bgAudioPlayer");
+      var parts = [];
+      if (activeMusicPreset) parts.push("Music: " + activeMusicPreset.label);
+      if (bgA && bgA.src) parts.push("Custom Audio File");
+      if (addedSfxList.length > 0) {
+        var lastFew = addedSfxList.slice(-3).map(function (x) { return x.sfx.code + "@" + x.at + "s"; }).join(", ");
+        parts.push(addedSfxList.length + " SFX (" + lastFew + ")");
+      }
+      document.getElementById("audioMixStatus").textContent =
+        parts.length > 0 ? ("Active Mix: " + parts.join(" + ")) : "Active Mix: Video Audio + Koi SFX add nahi kiya";
+    }
+
+    function selectPresetMusic(styleKey, label) {
+      stopAllAudio(true);
+      activeMusicPreset = { key: styleKey, label: label };
+      var ctx = getAudioCtx();
+      if (!ctx) { updateAudioMixStatus(); return; }
+      var notesMap = {
+        romantic: [293.66, 369.99, 440.0, 329.63],
+        emotional: [220.0, 261.63, 329.63, 293.66],
+        cinematic: [110.0, 146.83, 164.81, 110.0],
+        lofi: [261.63, 311.13, 392.0, 349.23]
+      };
+      var seq = notesMap[styleKey] || notesMap.romantic;
+      var step = 0;
+      function tickNote() {
+        if (!activeMusicPreset) return;
+        playToneToDest(ctx, ctx.destination, seq[step % seq.length], styleKey === "cinematic" ? "sawtooth" : "triangle", 0.55, 0, 0.12);
+        step += 1;
+      }
+      tickNote();
+      _musicInterval = setInterval(tickNote, 620);
+      updateAudioMixStatus();
+      showToast("Music started: " + label);
+    }
+
+    function stopAllAudio(silent) {
+      if (_musicInterval) { clearInterval(_musicInterval); _musicInterval = null; }
+      activeMusicPreset = null;
+      var bgA = document.getElementById("bgAudioPlayer");
+      if (bgA) { try { bgA.pause(); } catch (e) {} }
+      if (!silent) {
+        updateAudioMixStatus();
+        showToast("Audio stopped");
+      }
+    }
+
+    function getFilteredSfx() {
+      var qEl = document.getElementById("sfxSearchInput");
+      var q = qEl ? qEl.value.trim().toLowerCase() : "";
+      if (!q) return SFX_500;
+      return SFX_500.filter(function (item) {
+        return item.name.toLowerCase().indexOf(q) > -1 || item.code.toLowerCase().indexOf(q) > -1;
+      });
+    }
+
+    function renderSfxLibrary() {
+      var grid = document.getElementById("sfxGrid");
+      if (!grid) return;
+      var list = getFilteredSfx();
+      var totalPages = Math.max(1, Math.ceil(list.length / SFX_PER_PAGE));
+      if (sfxPage < 0) sfxPage = 0;
+      if (sfxPage >= totalPages) sfxPage = totalPages - 1;
+      var start = sfxPage * SFX_PER_PAGE;
+      var slice = list.slice(start, start + SFX_PER_PAGE);
+      var html = "";
+      for (var i = 0; i < slice.length; i++) {
+        var it = slice[i];
+        var realIdx = it.id - 1;
+        html += '<div class="sfx-chip"><div class="sfx-chip-name" onclick="previewSfx(' + realIdx + ')" title="Tap to preview">' + it.ico + ' ' + it.name + '</div><div class="sfx-add-btn" onclick="addSfxToTimeline(' + realIdx + ')">+ Add</div></div>';
+      }
+      if (!html) html = '<div style="grid-column:1/-1;text-align:center;color:#9aa3b8;padding:12px;font-size:0.74rem;">Koi SFX nahi mila</div>';
+      grid.innerHTML = html;
+      document.getElementById("sfxPageInfo").textContent = (list.length ? (start + 1) : 0) + "-" + Math.min(start + slice.length, list.length) + " / " + list.length;
+    }
+
+    function changeSfxPage(delta) {
+      sfxPage += delta;
+      renderSfxLibrary();
+    }
+
+    function jumpToSfxPage(pg) {
+      sfxPage = pg;
+      renderSfxLibrary();
+    }
+
+    function handleBgAudioSelect(e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      document.getElementById("bgAudioPlayer").src = URL.createObjectURL(f);
+      updateAudioMixStatus();
+      showToast("Audio added: " + f.name);
+    }
+    function getCombinedVideoFilter() {
+      var sel = document.getElementById("videoFilterSelect");
+      var baseFlt = (sel && sel.value !== "none") ? sel.value : "";
+      var vfxFlt = "";
+      if (activeVfx === "dreamy") vfxFlt = "brightness(1.12) contrast(0.95) saturate(1.35) blur(0.6px)";
+      else if (activeVfx === "retro") vfxFlt = "sepia(0.55) contrast(1.2) brightness(0.92)";
+      else if (activeVfx === "invert") vfxFlt = "invert(1) hue-rotate(180deg)";
+      else if (activeVfx === "glitch") vfxFlt = "contrast(1.35) saturate(1.5)";
+      var combined = (baseFlt + " " + vfxFlt).trim();
+      return combined || "none";
+    }
+
+    function applyVideoEditStyles() {
+      var vid = document.getElementById("editVideo");
+      var wrap = document.getElementById("videoMotionWrap");
+      var layer = document.getElementById("vfxStageLayer");
+      var cap = document.getElementById("videoOverlayInput").value.trim();
+      if (vid) {
+        vid.style.filter = getCombinedVideoFilter();
+        vid.style.transform = "rotate(" + rotateDeg + "deg) scaleX(" + (isFlipped ? -1 : 1) + ")";
+      }
+      if (wrap) {
+        wrap.className = "vfx-wrap" + (activeMotion !== "none" ? (" motion-" + activeMotion) : "");
+      }
+      if (layer) {
+        var cls = "vfx-stage-layer";
+        if (activeVfx === "vignette") cls += " vfx-vignette";
+        else if (activeVfx === "cinematic") cls += " vfx-cinematic-bars";
+        else if (activeVfx === "glitch") cls += " vfx-glitch";
+        else if (activeVfx === "flash") cls += " vfx-flash";
+        else if (activeVfx === "neon") cls += " vfx-neon";
+        layer.className = cls;
+      }
+      var ov = document.getElementById("videoCaptionOverlay");
+      ov.textContent = cap;
+      ov.className = "video-overlay-txt" + (cap ? " show" : "");
+      updateEditStateBanner();
+    }
+    var STICKER_EMOJI_POOL = [
+      "🔥","⚡","👑","💀","❤️","🎯","✨","🎬","🚀","💎","🌟","🎉","🥳","🤩","😎","🦁",
+      "🐺","🐉","🦅","🦋","🌸","🌹","🍀","☀️","🌙","⭐","🌈","💥","💢","💫","🎵","🎶",
+      "🎤","🎧","🏆","🥇","🏅","🎈","🎁","🎂","🍕","🍔","☕","🥤","🍭","🍫","⚽","🏀",
+      "🎮","🕹️","🎲","🚗","🏎️","✈️","🛸","⛵","🏔️","🌋","🏖️","🌃","🔮","🧿","💣","🗡️",
+      "🛡️","⚔️","🏹","🪄","🎭","🎨","📸","📹","📱","💻","⌚","🔑","🔔","📢","📣","💯",
+      "🔴","🟠","🟡","🟢","🔵","🟣","⚫","⚪","🤎","💜","🖤","🤍","💛","💚","💙","🧡",
+      "😀","😃","😄","😁","😆","😅","😂","🤣","😊","😇","🙂","🙃","😉","😌","😍","🥰",
+      "😘","😗","😙","😚","😋","😛","😝","😜","🤪","🤨","🧐","🤓","🤩","🥳","😏","😒",
+      "😞","😔","😟","😕","🙁","☹️","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡",
+      "🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤔","🤭","🤫","🤥","😶",
+      "😐","😑","😬","🙄","😯","😦","😧","😮","😲","🥱","😴","🤤","😪","😵","🤐","🥴",
+      "🤢","🤮","🤧","😷","🤒","🤕","🤑","🤠","😈","👿","👹","👺","🤡","💩","👻","👽",
+      "👾","🤖","👋","🤚","🖐️","✋","🖖","👌","🤌","🤏","✌️","🤞","🤟","🤘","🤙","👈",
+      "👉","👆","🖕","👇","☝️","👍","👎","✊","👊","🤛","🤜","👏","🙌","👐","🤲","🤝",
+      "🙏","✍️","💅","🤳","💪","🦾","🦵","🦶","👂","🦻","👃","🧠","🫀","🫁","🦷","🦴"
+    ];
+
+    var STICKERS_1000 = [];
+    for (var _stIdx = 1; _stIdx <= 1000; _stIdx++) {
+      var _em = STICKER_EMOJI_POOL[(_stIdx - 1) % STICKER_EMOJI_POOL.length];
+      var _stCode = ("00" + _stIdx).slice(-3);
+      STICKERS_1000.push({
+        id: _stIdx,
+        code: "#" + _stCode,
+        emoji: _em,
+        label: "#" + _stCode + " " + _em
+      });
+    }
+
+    var stickerLibPage = 0;
+    var STICKER_PER_PAGE = 24;
+
+    var stageStickers = [
+      { id: 1, emoji: "🔥", xPct: 68, yPct: 14, size: 42 },
+      { id: 2, emoji: "👑", xPct: 18, yPct: 22, size: 42 }
+    ];
+    var selectedStickerId = 1;
+    var draggingStickerState = null;
+
+    function getSelectedSticker() {
+      for (var i = 0; i < stageStickers.length; i++) {
+        if (stageStickers[i].id === selectedStickerId) return stageStickers[i];
+      }
+      return stageStickers[0] || null;
+    }
+
+    function addNewStickerById(id) {
+      var found = STICKERS_1000[id - 1];
+      if (found) addNewSticker(found.emoji);
+    }
+
+    function addNewSticker(emoji) {
+      var count = stageStickers.length;
+      var offsetX = 14 + ((count * 23) % 62);
+      var offsetY = 14 + ((count * 21) % 58);
+      var newSt = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        emoji: emoji,
+        xPct: offsetX,
+        yPct: offsetY,
+        size: 44
+      };
+      stageStickers.push(newSt);
+      selectedStickerId = newSt.id;
+      renderStageStickers();
+      showToast(emoji + " add hua — drag karke kahin bhi rakhein");
+    }
+
+    function selectStickerById(id) {
+      selectedStickerId = id;
+      renderStageStickers();
+    }
+
+    function setSelectedStickerSize(val) {
+      var st = getSelectedSticker();
+      if (!st) return;
+      st.size = Math.max(20, Math.min(120, parseInt(val, 10) || 42));
+      var lbl = document.getElementById("stickerSizeVal");
+      if (lbl) lbl.textContent = String(st.size);
+      renderStageStickers();
+    }
+
+    function resizeSelectedSticker(delta) {
+      var st = getSelectedSticker();
+      if (!st) { showToast("Pehle stage par koi sticker select karein"); return; }
+      st.size = Math.max(20, Math.min(120, (st.size || 42) + delta));
+      var sl = document.getElementById("stickerSizeSlider");
+      if (sl) sl.value = String(st.size);
+      var lbl = document.getElementById("stickerSizeVal");
+      if (lbl) lbl.textContent = String(st.size);
+      renderStageStickers();
+      showToast("Size: " + st.size + "px");
+    }
+
+    function deleteSelectedSticker() {
+      if (stageStickers.length === 0) { showToast("Hataney ke liye koi sticker nahi hai"); return; }
+      var nextList = [];
+      for (var i = 0; i < stageStickers.length; i++) {
+        if (stageStickers[i].id !== selectedStickerId) nextList.push(stageStickers[i]);
+      }
+      stageStickers = nextList;
+      selectedStickerId = stageStickers.length > 0 ? stageStickers[0].id : null;
+      renderStageStickers();
+      showToast("Sticker hata diya gaya");
+    }
+
+    function extractClientXY(ev) {
+      if (ev.touches && ev.touches.length > 0) {
+        return { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+      }
+      if (ev.changedTouches && ev.changedTouches.length > 0) {
+        return { x: ev.changedTouches[0].clientX, y: ev.changedTouches[0].clientY };
+      }
+      if (typeof ev.clientX === "number" && typeof ev.clientY === "number") {
+        return { x: ev.clientX, y: ev.clientY };
+      }
+      return null;
+    }
+
+    function beginStickerMove(ev, stickerId) {
+      if (ev.cancelable) ev.preventDefault();
+      ev.stopPropagation();
+      selectedStickerId = stickerId;
+      var stage = document.getElementById("videoStageBox");
+      if (!stage) return;
+      var rect = stage.getBoundingClientRect();
+      var pt = extractClientXY(ev);
+      if (!pt || rect.width <= 0 || rect.height <= 0) return;
+
+      var stObj = null;
+      for (var i = 0; i < stageStickers.length; i++) {
+        if (stageStickers[i].id === stickerId) { stObj = stageStickers[i]; break; }
+      }
+      if (!stObj) return;
+
+      var curLeftPx = rect.left + (stObj.xPct / 100) * rect.width;
+      var curTopPx = rect.top + (stObj.yPct / 100) * rect.height;
+
+      draggingStickerState = {
+        id: stickerId,
+        rectLeft: rect.left,
+        rectTop: rect.top,
+        rectW: rect.width,
+        rectH: rect.height,
+        offsetX: pt.x - curLeftPx,
+        offsetY: pt.y - curTopPx,
+        moved: false
+      };
+      renderStageStickers();
+    }
+
+    function updateStickerMove(ev) {
+      if (!draggingStickerState) return;
+      var pt = extractClientXY(ev);
+      if (!pt) return;
+      if (ev.cancelable) ev.preventDefault();
+
+      var target = null;
+      for (var i = 0; i < stageStickers.length; i++) {
+        if (stageStickers[i].id === draggingStickerState.id) { target = stageStickers[i]; break; }
+      }
+      if (!target) return;
+
+      var newLeftPx = pt.x - draggingStickerState.offsetX;
+      var newTopPx = pt.y - draggingStickerState.offsetY;
+      var nx = ((newLeftPx - draggingStickerState.rectLeft) / draggingStickerState.rectW) * 100;
+      var ny = ((newTopPx - draggingStickerState.rectTop) / draggingStickerState.rectH) * 100;
+
+      target.xPct = Math.max(2, Math.min(88, Number(nx.toFixed(1))));
+      target.yPct = Math.max(2, Math.min(84, Number(ny.toFixed(1))));
+      draggingStickerState.moved = true;
+
+      var el = document.querySelector('[data-sticker-id="' + target.id + '"]');
+      if (el) {
+        el.style.left = target.xPct + "%";
+        el.style.top = target.yPct + "%";
+      }
+    }
+
+    function finishStickerMove() {
+      if (!draggingStickerState) return;
+      draggingStickerState = null;
+      renderStageStickers();
+    }
+
+    if (!window._stickerMoveListenersAttached) {
+      window._stickerMoveListenersAttached = true;
+      document.addEventListener("mousemove", updateStickerMove, { passive: false });
+      document.addEventListener("touchmove", updateStickerMove, { passive: false });
+      document.addEventListener("pointermove", updateStickerMove, { passive: false });
+      document.addEventListener("mouseup", finishStickerMove);
+      document.addEventListener("touchend", finishStickerMove);
+      document.addEventListener("pointerup", finishStickerMove);
+    }
+
+    function renderStageStickers() {
+      var layer = document.getElementById("stickersStageLayer");
+      if (!layer) return;
+      layer.innerHTML = "";
+      for (var i = 0; i < stageStickers.length; i++) {
+        var st = stageStickers[i];
+        var isSel = (st.id === selectedStickerId);
+        var isDrag = (draggingStickerState && draggingStickerState.id === st.id);
+        var el = document.createElement("div");
+        el.className = "stage-sticker-item" + (isSel ? " selected" : "") + (isDrag ? " dragging" : "");
+        el.setAttribute("data-sticker-id", String(st.id));
+        el.style.left = st.xPct + "%";
+        el.style.top = st.yPct + "%";
+        el.style.fontSize = st.size + "px";
+        el.style.pointerEvents = "auto";
+        el.style.touchAction = "none";
+        el.textContent = st.emoji;
+
+        (function (sid) {
+          el.addEventListener("mousedown", function (e) { beginStickerMove(e, sid); });
+          el.addEventListener("touchstart", function (e) { beginStickerMove(e, sid); }, { passive: false });
+          el.addEventListener("pointerdown", function (e) { beginStickerMove(e, sid); });
+          el.addEventListener("click", function (e) { e.stopPropagation(); selectStickerById(sid); });
+        })(st.id);
+
+        layer.appendChild(el);
+      }
+
+      var pillsEl = document.getElementById("activeStickersPills");
+      if (pillsEl) {
+        if (stageStickers.length === 0) {
+          pillsEl.innerHTML = '<span style="font-size:0.72rem;color:#9aa3b8;">Koi sticker nahi — upar 1000 stickers mein se tap karein</span>';
+        } else {
+          var pHtml = "";
+          for (var j = 0; j < stageStickers.length; j++) {
+            var item = stageStickers[j];
+            pHtml += '<div class="sticker-pill' + (item.id === selectedStickerId ? " active" : "") + '" onclick="selectStickerById(' + item.id + ')">' + item.emoji + ' #' + (j + 1) + ' (' + item.size + 'px)</div>';
+          }
+          pillsEl.innerHTML = pHtml;
+        }
+      }
+
+      var cur = getSelectedSticker();
+      var sl = document.getElementById("stickerSizeSlider");
+      var lbl = document.getElementById("stickerSizeVal");
+      if (cur) {
+        if (sl) sl.value = String(cur.size);
+        if (lbl) lbl.textContent = String(cur.size);
+      } else {
+        if (lbl) lbl.textContent = "0";
+      }
+    }
+
+    function renderStickerLibrary() {
+      var grid = document.getElementById("stickerLibGrid");
+      if (!grid) return;
+      var qEl = document.getElementById("stickerSearchInput");
+      var q = qEl ? qEl.value.trim().toLowerCase() : "";
+      var list = q
+        ? STICKERS_1000.filter(function (x) { return x.emoji.indexOf(q) > -1 || x.code.toLowerCase().indexOf(q) > -1; })
+        : STICKERS_1000;
+      var totalPages = Math.max(1, Math.ceil(list.length / STICKER_PER_PAGE));
+      if (stickerLibPage < 0) stickerLibPage = 0;
+      if (stickerLibPage >= totalPages) stickerLibPage = totalPages - 1;
+      var start = stickerLibPage * STICKER_PER_PAGE;
+      var slice = list.slice(start, start + STICKER_PER_PAGE);
+      var html = "";
+      for (var i = 0; i < slice.length; i++) {
+        var it = slice[i];
+        html += '<div class="tap-btn" style="padding:7px 4px;font-size:1.15rem;text-align:center;border-radius:10px;" onclick="addNewStickerById(' + it.id + ')" title="' + it.code + '">' + it.emoji + '</div>';
+      }
+      if (!html) html = '<div style="grid-column:1/-1;text-align:center;color:#9aa3b8;padding:10px;font-size:0.74rem;">Koi sticker nahi mila</div>';
+      grid.innerHTML = html;
+      var info = document.getElementById("stickerLibPageInfo");
+      if (info) info.textContent = (list.length ? (start + 1) : 0) + "-" + Math.min(start + slice.length, list.length) + " / " + list.length;
+    }
+
+    function changeStickerLibPage(d) { stickerLibPage += d; renderStickerLibrary(); }
+    function jumpStickerLibPage(p) { stickerLibPage = p; renderStickerLibrary(); }
+
+    function resetVideoEdits() {
+      clipSegments = [{ id: 1, name: "Clip 1", start: 0, end: 15, deleted: false }];
+      stageStickers = [{ id: 1, emoji: "🔥", xPct: 72, yPct: 16, size: 38 }];
+      selectedStickerId = 1;
+      renderStageStickers();
+      selectedClipIdx = 0; splitHistory = []; speedIdx = 2; stickerIdx = 0; rotateDeg = 0; isFlipped = false;
+      activeVfx = "none"; activeVfxLabel = "None"; activeMotion = "none"; activeMotionLabel = "Static";
+
+      document.getElementById("videoFilterSelect").selectedIndex = 0;
+      document.getElementById("videoOverlayInput").value = "";
+      document.getElementById("videoStickerBadge").textContent = "";
+      document.getElementById("videoStickerBadge").className = "video-sticker-badge";
+      var vid = document.getElementById("editVideo");
+      if (vid) { vid.playbackRate = 1; vid.muted = false; }
+      applyVideoEditStyles(); renderLongClipLine();
+      showToast("Reset done");
+    }
+
+    function dataUrlToBlobSync(dataUrl) {
+      var parts = String(dataUrl || "").split(",");
+      var mimeMatch = parts[0] ? parts[0].match(/:(.*?);/) : null;
+      var mime = mimeMatch ? mimeMatch[1] : "image/png";
+      var raw = atob(parts[1] || "");
+      var len = raw.length;
+      var arr = new Uint8Array(len);
+      for (var i = 0; i < len; i++) arr[i] = raw.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function isWebViewEnv() {
+      var ua = navigator.userAgent || "";
+      return !!(window.acode || window.Acode || /Acode|wv|WebView/i.test(ua));
+    }
+
+    function presentSavedBlob(blob, fileName, mimeType) {
+      if (!blob || !blob.size) {
+        showToast("File data empty hai");
+        return;
+      }
+
+      var url = URL.createObjectURL(blob);
+      var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+      var isSecure = (
+        window.isSecureContext === true ||
+        location.protocol === "https:" ||
+        location.hostname === "localhost" ||
+        location.hostname === "127.0.0.1"
+      );
+
+      function triggerBrowserDownload() {
+        try {
+          var a = document.createElement("a");
+          a.style.display = "none";
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            if (a.parentNode) a.parentNode.removeChild(a);
+          }, 1500);
+        } catch (e) {}
+        showToast("Saved: " + fileName);
+        setTimeout(function () {
+          try { URL.revokeObjectURL(url); } catch (e2) {}
+        }, 30000);
+      }
+
+      if ((isMobile || isWebViewEnv()) && isSecure && navigator.share && typeof File !== "undefined") {
+        try {
+          var shareFile = new File([blob], fileName, { type: mimeType });
+          if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
+            navigator.share({ files: [shareFile], title: fileName })
+              .then(function () {
+                showToast("Share / Save sheet open hui!");
+                setTimeout(function () {
+                  try { URL.revokeObjectURL(url); } catch (e3) {}
+                }, 30000);
+              })
+              .catch(function () {
+                triggerBrowserDownload();
+              });
+            return;
+          }
+        } catch (eShare) {}
+      }
+
+      triggerBrowserDownload();
+    }
+
+    function downloadEditedVideo() {
+      var vid = document.getElementById("editVideo");
+      if (!vid || !vid.src) {
+        showToast("Pehle Upload se video chunein");
+        return;
+      }
+
+      var testCanvas = document.createElement("canvas");
+      if (!window.MediaRecorder || typeof testCanvas.captureStream !== "function") {
+        showToast("Is browser mein video export supported nahi hai");
+        return;
+      }
+
+      clearInterval(window._exportLoopTimer);
+      clearTimeout(window._exportStopTimer);
+
+      try {
+        var expCanvas = document.createElement("canvas");
+        expCanvas.width = 720;
+        expCanvas.height = (RATIOS[ratioIdx] === "ratio-9-16")
+          ? 1280
+          : ((RATIOS[ratioIdx] === "ratio-1-1") ? 720 : 405);
+        var ctx = expCanvas.getContext("2d");
+        if (!ctx) {
+          showToast("Canvas context nahi mil paaya");
+          return;
+        }
+
+        var mimeTypes = [
+          "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+          "video/mp4",
+          "video/webm;codecs=vp9",
+          "video/webm;codecs=vp8",
+          "video/webm"
+        ];
+        var chosenMime = "";
+        for (var m = 0; m < mimeTypes.length; m++) {
+          try {
+            if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mimeTypes[m])) {
+              chosenMime = mimeTypes[m];
+              break;
+            }
+          } catch (eMime) {}
+        }
+
+        var stream = expCanvas.captureStream(24);
+        var curSeg = (clipSegments[selectedClipIdx] && !clipSegments[selectedClipIdx].deleted)
+          ? clipSegments[selectedClipIdx]
+          : null;
+        var startSec = curSeg ? Number(curSeg.start || 0) : 0;
+        var maxDur = Math.min(20, Math.max(2, (vid.duration || 10) - startSec));
+
+        try {
+          var mixCtx = getAudioCtx();
+          if (mixCtx && typeof mixCtx.createMediaStreamDestination === "function") {
+            var dest = mixCtx.createMediaStreamDestination();
+
+            if (!vid.muted && typeof vid.captureStream === "function") {
+              try {
+                var vStream = vid.captureStream();
+                var vTracks = vStream.getAudioTracks();
+                if (vTracks && vTracks.length > 0) {
+                  var vSrc = mixCtx.createMediaStreamSource(new MediaStream([vTracks[0]]));
+                  vSrc.connect(dest);
+                }
+              } catch (eV) {}
+            }
+
+            var bgAud = document.getElementById("bgAudioPlayer");
+            if (bgAud && bgAud.src && typeof bgAud.captureStream === "function") {
+              try {
+                bgAud.currentTime = 0;
+                bgAud.play().catch(function () {});
+                var bStream = bgAud.captureStream();
+                var bTracks = bStream.getAudioTracks();
+                if (bTracks && bTracks.length > 0) {
+                  var bSrc = mixCtx.createMediaStreamSource(new MediaStream([bTracks[0]]));
+                  bSrc.connect(dest);
+                }
+              } catch (eB) {}
+            }
+
+            if (activeMusicPreset) {
+              var mSeq = [293.66, 369.99, 440.0, 329.63];
+              for (var bStep = 0; bStep * 0.62 < maxDur; bStep++) {
+                playToneToDest(mixCtx, dest, mSeq[bStep % mSeq.length], "triangle", 0.55, bStep * 0.62, 0.12);
+              }
+            }
+
+            for (var sIdx = 0; sIdx < addedSfxList.length; sIdx++) {
+              var sEntry = addedSfxList[sIdx];
+              var relSec = Math.max(0, (sEntry.at || 0) - startSec);
+              if (relSec <= maxDur) {
+                playToneToDest(mixCtx, dest, sEntry.sfx.freq, sEntry.sfx.wave, sEntry.sfx.dur, relSec, 0.25);
+              }
+            }
+
+            var mixedAudioTracks = dest.stream.getAudioTracks();
+            if (mixedAudioTracks && mixedAudioTracks.length > 0) {
+              stream.addTrack(mixedAudioTracks[0]);
+            }
+          }
+        } catch (eMix) {}
+
+        var recorder;
+        try {
+          recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+        } catch (err1) {
+          recorder = new MediaRecorder(stream);
+        }
+
+        var chunks = [];
+        var finishedExport = false;
+
+        function cleanupExport() {
+          clearInterval(window._exportLoopTimer);
+          clearTimeout(window._exportStopTimer);
+          try { vid.pause(); } catch (eP) {}
+          var pBtn = document.getElementById("playPauseBtn");
+          if (pBtn) pBtn.textContent = "▶ Play";
+        }
+
+        recorder.ondataavailable = function (ev) {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        recorder.onerror = function () {
+          if (finishedExport) return;
+          finishedExport = true;
+          cleanupExport();
+          showToast("Video recording mein error aaya");
+        };
+
+        recorder.onstop = function () {
+          if (finishedExport) return;
+          finishedExport = true;
+          cleanupExport();
+
+          if (!chunks.length) {
+            showToast("Video data empty aaya — dobara try karein");
+            return;
+          }
+
+          var recMime = (recorder && recorder.mimeType) || chosenMime || "video/webm";
+          var isMp4 = recMime.indexOf("mp4") > -1;
+          var ext = isMp4 ? "mp4" : "webm";
+          var mimeType = isMp4 ? "video/mp4" : "video/webm";
+          var blob = new Blob(chunks, { type: mimeType });
+          if (!blob.size) {
+            showToast("Exported video file khali hai");
+            return;
+          }
+          presentSavedBlob(blob, "edited-video-" + Date.now() + "." + ext, mimeType);
+        };
+
+        var fltVal = getCombinedVideoFilter();
+        var capEl = document.getElementById("videoOverlayInput");
+        var capTxt = capEl ? capEl.value.trim() : "";
+        var exportStartMs = Date.now();
+
+        function drawFrameNow() {
+          try {
+            if (!vid || vid.readyState < 2) return;
+            var elapsed = (Date.now() - exportStartMs) / 1000;
+            var mScale = 1, mTx = 0, mTy = 0;
+            if (activeMotion === "zoom-in") mScale = 1.08 + 0.08 * Math.sin(elapsed * 1.4);
+            else if (activeMotion === "zoom-out") mScale = 1.16 - 0.08 * Math.abs(Math.sin(elapsed * 1.2));
+            else if (activeMotion === "pan-lr") { mScale = 1.12; mTx = Math.sin(elapsed * 1.6) * (expCanvas.width * 0.04); }
+            else if (activeMotion === "shake") { mScale = 1.06; mTx = Math.sin(elapsed * 28) * 8; mTy = Math.cos(elapsed * 24) * 6; }
+            else if (activeMotion === "pulse") mScale = 1.0 + 0.1 * Math.pow(Math.abs(Math.sin(elapsed * 3.0)), 3);
+            else if (activeMotion === "float") { mScale = 1.04; mTy = Math.sin(elapsed * 2.4) * 8; }
+
+            ctx.save();
+            ctx.fillStyle = STAGE_BGS[bgIdx] || "#040508";
+            ctx.fillRect(0, 0, expCanvas.width, expCanvas.height);
+            ctx.translate(expCanvas.width / 2 + mTx, expCanvas.height / 2 + mTy);
+            ctx.rotate((rotateDeg * Math.PI) / 180);
+            ctx.scale((isFlipped ? -1 : 1) * mScale, mScale);
+            ctx.filter = fltVal;
+            ctx.drawImage(vid, -expCanvas.width / 2, -expCanvas.height / 2, expCanvas.width, expCanvas.height);
+            ctx.restore();
+
+            if (activeVfx === "vignette") {
+              var vg = ctx.createRadialGradient(
+                expCanvas.width / 2, expCanvas.height / 2, expCanvas.width * 0.25,
+                expCanvas.width / 2, expCanvas.height / 2, expCanvas.width * 0.72
+              );
+              vg.addColorStop(0, "rgba(0,0,0,0)");
+              vg.addColorStop(1, "rgba(0,0,0,0.82)");
+              ctx.fillStyle = vg;
+              ctx.fillRect(0, 0, expCanvas.width, expCanvas.height);
+            } else if (activeVfx === "cinematic") {
+              var barH = Math.round(expCanvas.height * 0.11);
+              ctx.fillStyle = "#000000";
+              ctx.fillRect(0, 0, expCanvas.width, barH);
+              ctx.fillRect(0, expCanvas.height - barH, expCanvas.width, barH);
+            } else if (activeVfx === "neon") {
+              ctx.strokeStyle = "#2dd4bf";
+              ctx.lineWidth = 12;
+              ctx.strokeRect(6, 6, expCanvas.width - 12, expCanvas.height - 12);
+            } else if (activeVfx === "flash" && (elapsed % 1.3) > 1.15) {
+              ctx.fillStyle = "rgba(255,255,255,0.68)";
+              ctx.fillRect(0, 0, expCanvas.width, expCanvas.height);
+            } else if (activeVfx === "glitch") {
+              ctx.fillStyle = "rgba(255,0,90,0.18)";
+              ctx.fillRect(Math.sin(elapsed * 20) * 10, (elapsed * 140) % expCanvas.height, expCanvas.width, 18);
+              ctx.fillStyle = "rgba(0,240,255,0.18)";
+              ctx.fillRect(-Math.sin(elapsed * 20) * 10, ((elapsed * 140) + 60) % expCanvas.height, expCanvas.width, 14);
+            }
+
+            for (var sLoop = 0; sLoop < stageStickers.length; sLoop++) {
+              var sObj = stageStickers[sLoop];
+              var scaledPx = Math.max(20, Math.round((sObj.size / 38) * (expCanvas.width * 0.068)));
+              var drawX = Math.round((sObj.xPct / 100) * expCanvas.width);
+              var drawY = Math.round((sObj.yPct / 100) * expCanvas.height) + scaledPx;
+              ctx.font = "bold " + scaledPx + "px system-ui, sans-serif";
+              ctx.fillText(sObj.emoji, drawX, drawY);
+            }
+
+            if (capTxt) {
+              ctx.fillStyle = "rgba(0,0,0,0.65)";
+              ctx.fillRect(40, expCanvas.height - 125, expCanvas.width - 80, 66);
+              ctx.font = "bold 30px system-ui, sans-serif";
+              ctx.fillStyle = "#fde047";
+              ctx.textAlign = "center";
+              ctx.fillText(capTxt, expCanvas.width / 2, expCanvas.height - 82);
+              ctx.textAlign = "left";
+            }
+          } catch (eDraw) {}
+        }
+
+        try { vid.currentTime = startSec; } catch (eSeek) {}
+        recorder.start(250);
+        drawFrameNow();
+        vid.play().catch(function () {});
+        var playBtn = document.getElementById("playPauseBtn");
+        if (playBtn) playBtn.textContent = "⏸ Pause";
+        showToast("Recording & exporting video...");
+
+        window._exportLoopTimer = setInterval(drawFrameNow, 42);
+        window._exportStopTimer = setTimeout(function () {
+          try {
+            if (recorder && recorder.state !== "inactive") {
+              if (typeof recorder.requestData === "function") recorder.requestData();
+              recorder.stop();
+            } else {
+              cleanupExport();
+            }
+          } catch (eStop) {
+            cleanupExport();
+          }
+        }, maxDur * 1000);
+      } catch (eMain) {
+        showToast("Video download shuru karne mein error aaya");
+      }
+    }
+
+    function sampleVideoVisualSignals(vid) {
+      var info = { visualMood: "general", avgBrightness: 120, warmRatio: 0, coolRatio: 0, aspectKind: "widescreen" };
+      if (!vid || !vid.src || !vid.videoWidth || !vid.videoHeight) return info;
+      info.aspectKind = vid.videoHeight > vid.videoWidth ? "vertical" : (vid.videoWidth > vid.videoHeight ? "landscape" : "square");
+      try {
+        var c = document.createElement("canvas");
+        c.width = 64;
+        c.height = 64;
+        var ctx = c.getContext("2d");
+        ctx.drawImage(vid, 0, 0, 64, 64);
+        var px = ctx.getImageData(0, 0, 64, 64).data;
+        var lumSum = 0, warmCnt = 0, coolCnt = 0, total = px.length / 4;
+        for (var i = 0; i < px.length; i += 4) {
+          var r = px[i], g = px[i + 1], b = px[i + 2];
+          var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          lumSum += lum;
+          if (r > b + 20 && r > 90) warmCnt++;
+          if (b > r + 18 && b > 85) coolCnt++;
+        }
+        info.avgBrightness = lumSum / Math.max(1, total);
+        info.warmRatio = warmCnt / Math.max(1, total);
+        info.coolRatio = coolCnt / Math.max(1, total);
+        if (info.avgBrightness < 55) info.visualMood = "dark_mystery";
+        else if (info.warmRatio > 0.28) info.visualMood = "warm_emotional";
+        else if (info.coolRatio > 0.28) info.visualMood = "cool_calm";
+        else info.visualMood = "vibrant_general";
+      } catch (e) {}
+      return info;
+    }
+
+    function analyzeVideoForSEO() {
+      var selEl = document.getElementById("seoCategorySelect");
+      var cat = selEl ? selEl.value : "auto";
+      var langEl = document.getElementById("seoLanguageSelect");
+      var lang = langEl ? langEl.value : "hinglish";
+      var topicInp = document.getElementById("seoTopicInput");
+      var manualTopic = topicInp ? topicInp.value.trim() : "";
+
+      var vid = document.getElementById("editVideo");
+      var hasVideo = !!(vid && vid.src);
+      var durSec = (vid && vid.duration && isFinite(vid.duration)) ? Math.round(vid.duration) : 0;
+      var vidW = (vid && vid.videoWidth) ? vid.videoWidth : 0;
+      var vidH = (vid && vid.videoHeight) ? vid.videoHeight : 0;
+      var vis = sampleVideoVisualSignals(vid);
+
+      var cleanFileWords = "";
+      if (selectedVideoName) {
+        var stripped = selectedVideoName
+          .replace(/^(vid|img|mov|clip|record|screen|pxl|dsc|wa)[\s_-]*[0-9]*/i, "")
+          .replace(/\b[0-9]+\b/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (stripped.length >= 2) cleanFileWords = stripped;
+      }
+
+      var activeCount = clipSegments.filter(function (c) { return !c.deleted; }).length;
+      var filterSel = document.getElementById("videoFilterSelect");
+      var activeFilter = (filterSel && filterSel.value !== "none") ? filterSel.options[filterSel.selectedIndex].text.replace("Filter: ", "") : "";
+      var overlayTxt = (document.getElementById("videoOverlayInput") && document.getElementById("videoOverlayInput").value.trim()) || "";
+
+      var sourceSignal = manualTopic || cleanFileWords || overlayTxt;
+
+      var detectedTheme = cat;
+      if (!detectedTheme || detectedTheme === "auto") {
+        if (sourceSignal && /\b(song|geet|gaana|gana|music|lyrics|intezaar|intezar|dil|pyaar|ishq|yaad|sadiyon|raat|baarish|romantic|sad|adhura|tere bina)\b/i.test(sourceSignal)) {
+          detectedTheme = "music";
+        } else if (sourceSignal && /\b(horror|bhoot|raaz|khauf|saaya|darawna|mystery)\b/i.test(sourceSignal)) {
+          detectedTheme = "horror";
+        } else if (sourceSignal && /\b(free fire|ff|gaming|game|clutch|headshot|bgmi|pubg)\b/i.test(sourceSignal)) {
+          detectedTheme = "gaming";
+        } else if (vis.visualMood === "dark_mystery") {
+          detectedTheme = "horror";
+        } else if (vis.visualMood === "warm_emotional" && durSec >= 45) {
+          detectedTheme = "music";
+        } else if (durSec > 0 && durSec <= 60) {
+          detectedTheme = "motivation";
+        } else {
+          detectedTheme = "story";
+        }
+      }
+
+      var subjectTitle = sourceSignal
+        ? (sourceSignal.charAt(0).toUpperCase() + sourceSignal.slice(1))
+        : (hasVideo
+            ? (detectedTheme === "music" ? "Featured Music Track"
+              : detectedTheme === "horror" ? "Mystery & Night Scene"
+              : detectedTheme === "gaming" ? "Gameplay Action"
+              : detectedTheme === "facts" ? "Quick Facts Highlight"
+              : detectedTheme === "motivation" ? "Daily Inspiration"
+              : "Story Moment")
+            : "Uploaded Video");
+
+      var titleMap = {
+        hindi: {
+          music: subjectTitle + " | भावपूर्ण गीत और संगीत",
+          horror: subjectTitle + " | रहस्य और रोमांचक दृश्य",
+          gaming: subjectTitle + " | गेमप्ले और खास पल",
+          facts: subjectTitle + " | रोचक जानकारी",
+          motivation: subjectTitle + " | प्रेरणादायक विचार",
+          story: subjectTitle + " | कहानी के खास पल"
+        },
+        english: {
+          music: subjectTitle + " | Music & Mood Video",
+          horror: subjectTitle + " | Mystery & Atmosphere",
+          gaming: subjectTitle + " | Gameplay Highlights",
+          facts: subjectTitle + " | Key Facts & Insights",
+          motivation: subjectTitle + " | Motivation & Focus",
+          story: subjectTitle + " | Story Highlights"
+        }
+      };
+
+      var langTag = (lang !== "hinglish" && lang !== "hindi" && lang !== "english") ? (" [" + lang.toUpperCase() + "]") : "";
+      var title;
+      if (lang === "hindi" && titleMap.hindi[detectedTheme]) {
+        title = titleMap.hindi[detectedTheme];
+      } else if (lang === "english" && titleMap.english[detectedTheme]) {
+        title = titleMap.english[detectedTheme];
+      } else {
+        var hinglishSub = {
+          music: "Emotional & Romantic Track",
+          horror: "Dark Mystery & Suspense",
+          gaming: "Gameplay & Action",
+          facts: "Interesting Facts",
+          motivation: "Motivation & Thoughts",
+          story: "Story & Moments"
+        };
+        title = subjectTitle + " | " + (hinglishSub[detectedTheme] || "Video Highlights") + langTag;
+      }
+      if (title.length > 95) title = title.slice(0, 92).trim() + "...";
+
+      var formatNote = durSec > 0
+        ? (durSec <= 60 ? "short vertical/clip format (" + durSec + "s)" : "full-length video (" + durSec + "s)")
+        : "video clip";
+
+      var moodPhrase;
+      if (lang === "hindi") {
+        if (detectedTheme === "music") moodPhrase = 'इस वीडियो में "' + subjectTitle + '" की संगीतमय प्रस्तुति और इसके भावपूर्ण माहौल को दिखाया गया है।';
+        else if (detectedTheme === "horror") moodPhrase = 'इस वीडियो में "' + subjectTitle + '" के रहस्यमयी और गंभीर दृश्यों को प्रस्तुत किया गया है।';
+        else if (detectedTheme === "gaming") moodPhrase = 'इस वीडियो में "' + subjectTitle + '" के गेमप्ले और तेज़ एक्शन पलों को शामिल किया गया है।';
+        else if (detectedTheme === "facts") moodPhrase = 'इस वीडियो में "' + subjectTitle + '" से जुड़ी मुख्य जानकारी और रोचक बातें साझा की गई हैं।';
+        else if (detectedTheme === "motivation") moodPhrase = 'इस वीडियो में "' + subjectTitle + '" के ज़रिए सकारात्मक सोच और आगे बढ़ने का संदेश दिया गया है।';
+        else moodPhrase = 'इस वीडियो में "' + subjectTitle + '" के मुख्य दृश्य और कहानी के पल दिखाए गए हैं।';
+      } else if (lang === "english") {
+        if (detectedTheme === "music") moodPhrase = 'This video presents "' + subjectTitle + '" along with its matching audio mood and visual atmosphere (' + formatNote + ').';
+        else if (detectedTheme === "horror") moodPhrase = 'This video captures dark, suspenseful moments around "' + subjectTitle + '" (' + formatNote + ').';
+        else if (detectedTheme === "gaming") moodPhrase = 'This video showcases gameplay moments and action from "' + subjectTitle + '" (' + formatNote + ').';
+        else if (detectedTheme === "facts") moodPhrase = 'This video covers key facts and highlights related to "' + subjectTitle + '" (' + formatNote + ').';
+        else if (detectedTheme === "motivation") moodPhrase = 'This video shares focused, motivating moments around "' + subjectTitle + '" (' + formatNote + ').';
+        else moodPhrase = 'This video presents key scenes and moments from "' + subjectTitle + '" (' + formatNote + ').';
+      } else {
+        var prefixLang = langTag ? (langTag + " ") : "";
+        if (detectedTheme === "music") moodPhrase = prefixLang + 'Is video mein "' + subjectTitle + '" ka audio aur uske mood ke hisaab se visual presentation (' + formatNote + ') diya gaya hai.';
+        else if (detectedTheme === "horror") moodPhrase = prefixLang + 'Is video mein "' + subjectTitle + '" ke dark aur suspenseful scenes (' + formatNote + ') dikhaye gaye hain.';
+        else if (detectedTheme === "gaming") moodPhrase = prefixLang + 'Is video mein "' + subjectTitle + '" ke gameplay aur action highlights (' + formatNote + ') share kiye gaye hain.';
+        else if (detectedTheme === "facts") moodPhrase = prefixLang + 'Is video mein "' + subjectTitle + '" se jude facts aur khaas points (' + formatNote + ') bataye gaye hain.';
+        else if (detectedTheme === "motivation") moodPhrase = prefixLang + 'Is video mein "' + subjectTitle + '" par focused motivational lines aur message (' + formatNote + ') diya gaya hai.';
+        else moodPhrase = prefixLang + 'Is video mein "' + subjectTitle + '" ke scenes aur lamhe (' + formatNote + ') dikhaye gaye hain.';
+      }
+
+      var specs = [];
+      if (durSec > 0) specs.push("Duration: " + durSec + "s");
+      if (vidW && vidH) specs.push("Resolution: " + vidW + "x" + vidH + " (" + vis.aspectKind + ")");
+      if (activeCount > 1) specs.push("Segments: " + activeCount);
+      if (activeFilter) specs.push("Filter: " + activeFilter);
+      var specLine = specs.length > 0 ? ("\n\n" + specs.join(" • ")) : "";
+
+      var ctaLine = lang === "hindi"
+        ? "\n\nवीडियो कैसा लगा? कमेंट में ज़रूर लिखें, लाइक करें और चैनल को सब्सक्राइब करें।"
+        : (lang === "english"
+          ? "\n\nLet us know your thoughts in the comments, like the video, and subscribe for more."
+          : "\n\nAapko yeh video kaisa laga? Comment mein zaroor batayein, like karein aur channel ko subscribe karein.");
+
+      var desc = moodPhrase + specLine + ctaLine;
+
+      var tags = [subjectTitle];
+      var themeTagsMap = {
+        music: ["music video", "song", "audio track", "emotional video"],
+        horror: ["mystery video", "suspense", "dark mood", "story"],
+        gaming: ["gaming video", "gameplay", "highlights", "action"],
+        facts: ["facts", "knowledge", "informative", "trending"],
+        motivation: ["motivation", "inspiration", "mindset", "positivity"],
+        story: ["story", "video moments", "trending", "entertainment"]
+      };
+      var tPool = themeTagsMap[detectedTheme] || themeTagsMap.story;
+      for (var ti = 0; ti < tPool.length; ti++) {
+        if (tags.indexOf(tPool[ti]) === -1) tags.push(tPool[ti]);
+      }
+      if (durSec > 0 && durSec <= 60 && tags.indexOf("shorts") === -1) tags.push("shorts");
+
+      var cleanCamel = subjectTitle.replace(/[^a-zA-Z0-9\u0900-\u097F\s]/g, " ").trim().split(/\s+/).map(function (w) {
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      }).join("");
+      var hashtags = [];
+      if (cleanCamel.length > 1) hashtags.push("#" + cleanCamel);
+      var themeHashMap = {
+        music: ["#Music", "#Song", "#MoodVideo"],
+        horror: ["#Mystery", "#Suspense", "#Story"],
+        gaming: ["#Gaming", "#Gameplay", "#Highlights"],
+        facts: ["#Facts", "#Knowledge", "#DidYouKnow"],
+        motivation: ["#Motivation", "#Inspiration", "#Mindset"],
+        story: ["#Story", "#Video", "#Moments"]
+      };
+      var hPool = themeHashMap[detectedTheme] || themeHashMap.story;
+      for (var hi = 0; hi < hPool.length && hashtags.length < 5; hi++) {
+        if (hashtags.indexOf(hPool[hi]) === -1) hashtags.push(hPool[hi]);
+      }
+      if (durSec > 0 && durSec <= 60 && hashtags.indexOf("#Shorts") === -1) hashtags.push("#Shorts");
+
+      latestSEO = [
+        { label: "SEO TITLE", text: title },
+        { label: "DESCRIPTION", text: desc },
+        { label: "TAGS", text: tags.join(", ") },
+        { label: "HASHTAGS", text: hashtags.join(" ") }
+      ];
+      renderSEO();
+      showToast("Video ke hisaab se SEO taiyaar!");
+    }
+
+    function renderSEO() {
+      var html = "";
+      for (var i = 0; i < latestSEO.length; i++) {
+        var item = latestSEO[i];
+        html += '<div class="output-card"><div class="output-badge">' + item.label + '</div><div class="script-text">' + item.text.replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</div><div class="card-actions"><div class="btn-sm" onclick="copySEOIndex(' + i + ')">📋 Copy</div><div class="btn-sm save" onclick="saveSEOIndex(' + i + ')">🔖 Save</div></div></div>';
+      }
+      document.getElementById("seoResultsContainer").innerHTML = html;
+    }
+    function copySEOIndex(idx) { if (latestSEO[idx]) copyPlainText(latestSEO[idx].text); }
+    function saveSEOIndex(idx) { if (latestSEO[idx]) saveItem("SEO • " + latestSEO[idx].label, latestSEO[idx].text); }
+
+    function copyPlainText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () {}, function () {});
+      else { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); }
+      showToast("Copied!");
+    }
+    function renderGenerated() {
+      var html = "";
+      for (var i = 0; i < latestGenerated.length; i++) {
+        var item = latestGenerated[i];
+        html += '<div class="output-card"><div class="output-badge">' + item.label + '</div><div class="script-text">' + item.text.replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</div><div class="card-actions"><div class="btn-sm poster-go" onclick="sendGeneratedToPoster(' + i + ')">🖼️ Poster</div><div class="btn-sm" onclick="copyGeneratedIndex(' + i + ')">📋 Copy</div><div class="btn-sm save" onclick="saveGeneratedIndex(' + i + ')">🔖 Save</div></div></div>';
+      }
+      document.getElementById("resultsContainer").innerHTML = html;
+    }
+    function sendGeneratedToPoster(idx) { if (latestGenerated[idx]) sendToPoster(latestGenerated[idx].text); }
+    function copyGeneratedIndex(idx) { if (latestGenerated[idx]) copyPlainText(latestGenerated[idx].text); }
+    function saveGeneratedIndex(idx) { if (latestGenerated[idx]) saveItem(latestGenerated[idx].label, latestGenerated[idx].text); }
+    function handleCustomPhoto(e) {
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var r = new FileReader(); r.onload = function (ev) { var img = new Image(); img.onload = function () { customUploadedImg = img; drawPoster(); showToast("Photo set!"); }; img.src = ev.target.result; }; r.readAsDataURL(f);
+    }
+    function detectAndaaz(t) {
+      var l = t.toLowerCase();
+      if (l.indexOf("baarish") > -1 || l.indexOf("baadal") > -1 || l.indexOf("boond") > -1 || l.indexOf("hawa") > -1) return "rain";
+      if (l.indexOf("raat") > -1 || l.indexOf("andher") > -1 || l.indexOf("saaya") > -1 || l.indexOf("khauf") > -1 || l.indexOf("raaz") > -1 || l.indexOf("chaand") > -1) return "night";
+      if (l.indexOf("dil") > -1 || l.indexOf("yaad") > -1 || l.indexOf("sabr") > -1 || l.indexOf("ishq") > -1 || l.indexOf("pyaar") > -1 || l.indexOf("kahani") > -1) return "heart";
+      return "journey";
+    }
+    function isHighlightWord(w) { var cl = w.replace(/[^a-zA-Z]/g, "").toLowerCase(); for (var i = 0; i < HIGHLIGHT_WORDS.length; i++) if (HIGHLIGHT_WORDS[i] === cl) return true; return false; }
+    function wrapLines(ctx, text, maxWidth) {
+      var paras = text.split("\n"), lines = [];
+      for (var p = 0; p < paras.length; p++) {
+        var words = paras[p].trim().split(/\s+/);
+        if (words.length === 1 && words[0] === "") { lines.push(""); continue; }
+        var cur = words[0];
+        for (var w = 1; w < words.length; w++) { var test = cur + " " + words[w]; if (ctx.measureText(test).width <= maxWidth) cur = test; else { lines.push(cur); cur = words[w]; } }
+        lines.push(cur);
+      }
+      return lines;
+    }
+    function drawHighlightedLine(ctx, line, cx, y, fs, hiColor) {
+      var words = line.split(/\s+/).filter(Boolean); if (words.length === 0) return;
+      var sp = ctx.measureText(" ").width, tot = 0, wds = [];
+      for (var i = 0; i < words.length; i++) { var ww = ctx.measureText(words[i]).width; wds.push(ww); tot += ww + (i > 0 ? sp : 0); }
+      var x = cx - tot / 2; ctx.textAlign = "left"; ctx.shadowColor = "rgba(0,0,0,0.92)"; ctx.shadowBlur = 12;
+      for (var j = 0; j < words.length; j++) { var hi = isHighlightWord(words[j]); ctx.font = (hi ? "italic bold " : "bold ") + fs + "px system-ui, sans-serif"; ctx.fillStyle = hi ? hiColor : "#ffffff"; ctx.fillText(words[j], x, y); x += wds[j] + sp; }
+      ctx.shadowBlur = 0; ctx.textAlign = "center";
+    }
+    function drawOrnament(ctx, cx, y, gold) {
+      ctx.save(); ctx.strokeStyle = gold; ctx.fillStyle = gold; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx - 250, y); ctx.lineTo(cx - 40, y); ctx.moveTo(cx + 40, y); ctx.lineTo(cx + 250, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, y - 22); ctx.lineTo(cx + 22, y); ctx.lineTo(cx, y + 22); ctx.lineTo(cx - 22, y); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    function drawAndaazScene(ctx, w, h, andaaz, seed) {
+      if (customUploadedImg) {
+        var sc = Math.max(w / customUploadedImg.width, h / customUploadedImg.height);
+        var dw = customUploadedImg.width * sc, dh = customUploadedImg.height * sc;
+        ctx.drawImage(customUploadedImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        var ov = ctx.createLinearGradient(0, 0, 0, h); ov.addColorStop(0, "rgba(8,14,28,0.82)"); ov.addColorStop(0.55, "rgba(15,23,42,0.35)"); ov.addColorStop(1, "rgba(10,12,18,0.72)");
+        ctx.fillStyle = ov; ctx.fillRect(0, 0, w, h); return { label: "CUSTOM PHOTO", hi: "#fde047", gold: "#fbbf24" };
+      }
+      var v = seed % 5, cx = 220 + ((seed * 197) % 640), cy = 1120 + ((seed * 131) % 260);
+      if (andaaz === "night") {
+        var gN = ctx.createLinearGradient(0, 0, 0, h); gN.addColorStop(0, "#030712"); gN.addColorStop(0.55, "#0f172a"); gN.addColorStop(1, "#020617");
+        ctx.fillStyle = gN; ctx.fillRect(0, 0, w, h);
+        for (var s = 0; s < 14; s++) { var sx = 90 + ((s * 173 + seed * 89) % 900); var sy = 880 + ((s * 113 + seed * 53) % 520); ctx.fillStyle = s % 3 === 0 ? "#fde047" : "#e2e8f0"; ctx.beginPath(); ctx.arc(sx, sy, 2 + (s % 4), 0, Math.PI * 2); ctx.fill(); }
+        var mg = ctx.createRadialGradient(cx, cy, 12, cx, cy, 240); mg.addColorStop(0, "#f8fafc"); mg.addColorStop(0.4, "rgba(148,163,184,0.3)"); mg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(cx, cy, 240, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f1f5f9"; ctx.beginPath(); ctx.arc(cx, cy, 58 + (v * 8), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#060a14"; ctx.beginPath(); ctx.moveTo(0, 1480 - (v * 20)); ctx.lineTo(340, 1280 + (v * 18)); ctx.lineTo(720, 1460 - (v * 15)); ctx.lineTo(1080, 1310 + (v * 20)); ctx.lineTo(1080, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        return { label: "RAAT / RAAZ #" + (v + 1), hi: "#fde047", gold: "#93c5fd" };
+      }
+      if (andaaz === "heart") {
+        var gH = ctx.createLinearGradient(0, 0, 0, h); gH.addColorStop(0, "#1f0924"); gH.addColorStop(0.5, "#6b174a"); gH.addColorStop(0.85, "#e11d48"); gH.addColorStop(1, "#140511");
+        ctx.fillStyle = gH; ctx.fillRect(0, 0, w, h);
+        for (var k = 0; k < 9; k++) { var kx = 140 + ((k * 211 + seed * 97) % 800); var ky = 960 + ((k * 149 + seed * 67) % 520); var kr = 38 + ((k + v) * 14); ctx.fillStyle = k % 2 === 0 ? "rgba(251,207,232,0.2)" : "rgba(253,224,71,0.16)"; ctx.beginPath(); ctx.arc(kx, ky, kr, 0, Math.PI * 2); ctx.fill(); }
+        var hs = 44 + (v * 6), hy = cy + 80; ctx.fillStyle = "rgba(255,228,230,0.88)"; ctx.beginPath();
+        ctx.moveTo(cx, hy + hs * 1.1); ctx.bezierCurveTo(cx - hs * 2.1, hy - hs * 0.3, cx - hs * 1.1, hy - hs * 1.6, cx, hy - hs * 0.55);
+        ctx.bezierCurveTo(cx + hs * 1.1, hy - hs * 1.6, cx + hs * 2.1, hy - hs * 0.3, cx, hy + hs * 1.1); ctx.fill();
+        ctx.fillStyle = "#140612"; ctx.beginPath(); ctx.moveTo(0, 1520); ctx.quadraticCurveTo(540, 1380 + (v * 25), 1080, 1530); ctx.lineTo(1080, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+        return { label: "DIL / YAAD #" + (v + 1), hi: "#fde047", gold: "#f472b6" };
+      }
+      if (andaaz === "rain") {
+        var gR = ctx.createLinearGradient(0, 0, 0, h); gR.addColorStop(0, "#0b192c"); gR.addColorStop(0.55, "#1e3a5f"); gR.addColorStop(1, "#09111e");
+        ctx.fillStyle = gR; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(30,41,59,0.85)"; ctx.beginPath(); ctx.arc(320, 1020, 120, 0, Math.PI * 2); ctx.arc(440, 990, 145, 0, Math.PI * 2); ctx.arc(570, 1025, 115, 0, Math.PI * 2); ctx.arc(730, 1040, 130, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(186,230,253,0.45)"; ctx.lineWidth = 3;
+        for (var d = 0; d < 28; d++) { var dx = 80 + ((d * 137 + seed * 71) % 920); var dy = 1120 + ((d * 97 + seed * 43) % 580); ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dx - 18, dy + 42); ctx.stroke(); }
+        ctx.fillStyle = "#070d17"; ctx.fillRect(0, 1680, w, h - 1680);
+        return { label: "BAARISH / CLOUD #" + (v + 1), hi: "#fde047", gold: "#38bdf8" };
+      }
+      var gJ = ctx.createLinearGradient(0, 0, 0, h); gJ.addColorStop(0, "#091b3a"); gJ.addColorStop(0.48, "#9a3412"); gJ.addColorStop(0.78, "#f59e0b"); gJ.addColorStop(1, "#14101d");
+      ctx.fillStyle = gJ; ctx.fillRect(0, 0, w, h);
+      var sg = ctx.createRadialGradient(cx, cy + 120, 20, cx, cy + 120, 360); sg.addColorStop(0, "#fffbeb"); sg.addColorStop(0.35, "#fbbf24"); sg.addColorStop(1, "rgba(245,158,11,0)");
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy + 120, 360, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fef3c7"; ctx.beginPath(); ctx.arc(cx, cy + 120, 78 + (v * 7), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#14101d"; ctx.beginPath(); ctx.moveTo(0, 1480 - (v * 18)); ctx.quadraticCurveTo(540, 1310 + (v * 22), 1080, 1490 - (v * 15)); ctx.lineTo(1080, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill();
+      return { label: "SAFAR / MANZIL #" + (v + 1), hi: "#fde047", gold: "#fbbf24" };
+    }
+    function drawPlainDarkPoster(ctx, w, h) {
+      var bg = ctx.createLinearGradient(0, 0, w, h); bg.addColorStop(0, "#0c0e14"); bg.addColorStop(1, "#181c28");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 5; ctx.strokeRect(52, 52, w - 104, h - 104);
+      return { label: "PLAIN TEXT (NO ART)", hi: "#fde047", gold: "#fbbf24" };
+    }
+    function drawPoster() {
+      var canvas = document.getElementById("posterCanvas"); if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext("2d"), w = canvas.width, h = canvas.height;
+      var raw = document.getElementById("posterText").value.trim() || "Waqt ki raah mein thak kar mat baith ae musafir,\nManzil unhi ko milti hai jo andheron se nahi darte.";
+      var sceneMeta = (selectedMode === "shayari") ? drawAndaazScene(ctx, w, h, detectAndaaz(raw), sceneSeed) : drawPlainDarkPoster(ctx, w, h);
+      document.getElementById("moodBadge").textContent = "Mode: " + sceneMeta.label;
+      drawOrnament(ctx, w / 2, 230, sceneMeta.gold);
+      var fs = raw.length > 130 ? 50 : 60, lh = fs * 1.35;
+      ctx.font = "bold " + fs + "px system-ui, sans-serif";
+      var lines = wrapLines(ctx, raw, w - 180), y = 330;
+      for (var i = 0; i < lines.length; i++) { if (lines[i] !== "") drawHighlightedLine(ctx, lines[i], w / 2, y + lh / 2, fs, sceneMeta.hi); y += lh; }
+      drawOrnament(ctx, w / 2, Math.max(y + 55, 760), sceneMeta.gold);
+      var footer = document.getElementById("posterFooter").value.trim();
+      if (footer) {
+        var bw = 390, bh = 74, bx = w - bw - 75, by = h - 175;
+        ctx.fillStyle = "rgba(12, 15, 22, 0.88)"; ctx.strokeStyle = sceneMeta.gold; ctx.lineWidth = 4;
+        ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+        ctx.font = "bold 36px system-ui, sans-serif"; ctx.fillStyle = sceneMeta.gold;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(footer, bx + bw / 2, by + bh / 2 + 2);
+      }
+    }
+    function downloadPoster() {
+      try {
+        drawPoster();
+        var canvas = document.getElementById("posterCanvas");
+        if (!canvas || typeof canvas.toDataURL !== "function") {
+          showToast("Poster canvas available nahi hai");
+          return;
+        }
+        var fileName = "creator-poster-" + Date.now() + ".png";
+        var dataUrl = canvas.toDataURL("image/png");
+        var blob = dataUrlToBlobSync(dataUrl);
+        presentSavedBlob(blob, fileName, "image/png");
+      } catch (e) {
+        showToast("Poster export mein error aaya — dobara try karein");
+      }
+    }
+    function getSaved() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (e) { return []; } }
+    function updateSavedCount() { document.getElementById("savedCount").textContent = getSaved().length; }
+    function saveItem(label, text) {
+      var list = getSaved(); list.unshift({ id: Date.now(), label: label, text: text });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      updateSavedCount(); showToast("Saved!");
+    }
+    function deleteSavedIndex(idx) {
+      var list = getSaved(); list.splice(idx, 1);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+      updateSavedCount(); renderSaved(); showToast("Removed");
+    }
+    function copySavedIndex(idx) { var list = getSaved(); if (list[idx]) copyPlainText(list[idx].text); }
+    function renderSaved() {
+      var list = getSaved(), container = document.getElementById("savedContainer");
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-state">Abhi kuch save nahi hai.<br>"Banao" ya "Video+SEO" से किसी भी कार्ड पर 🔖 Save दबाएं।</div>';
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        html += '<div class="output-card"><div class="output-badge">' + list[i].label + '</div><div class="script-text">' + list[i].text.replace(/</g, "&lt;").replace(/>/g, "&gt;") + '</div><div class="card-actions"><div class="btn-sm" onclick="copySavedIndex(' + i + ')">📋 Copy</div><div class="btn-sm delete" onclick="deleteSavedIndex(' + i + ')">🗑️ Delete</div></div></div>';
+      }
+      container.innerHTML = html;
+    }
+    syncActiveStates(); updateSavedCount(); renderSamples(); generateScripts(); drawPoster(); renderLongClipLine(); updateEditStateBanner(); renderSfxLibrary(); renderVfxLibrary(); renderMotionLibrary(); updateAudioMixStatus();
+  </script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (err) { console.warn("Service worker:", err); });
+  });
+}
+</script>
+</body>
+</html>
